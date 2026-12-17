@@ -36,6 +36,9 @@ jobs:
         if: steps.enabled.outputs.enabled == 'true'
         with:
           node-version: '22'
+      - name: Install image processing dependency
+        if: steps.enabled.outputs.enabled == 'true'
+        run: python -m pip install -r requirements.txt
       - name: Build for existing Cloudflare origin
         if: steps.enabled.outputs.enabled == 'true'
         env:

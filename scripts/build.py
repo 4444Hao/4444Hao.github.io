@@ -1,6 +1,7 @@
 """Drop-to-Publish: build static files from HTML content; no source writes."""
 from __future__ import annotations
-import html, json, os, re, shutil, subprocess, tempfile
+import html, json, os, re, shutil, subprocess, tempfile, hashlib
+from PIL import Image
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
@@ -21,6 +22,7 @@ def origin(s):
     return s.rstrip('/')
 DEFAULT=origin(SITE['url']); ORIGIN=origin(os.getenv('BLOG_SITE_URL',DEFAULT))
 TEMPLATE=Template((ROOT/'templates/page.html').read_text(encoding='utf-8'))
+HOME=Template((ROOT/'templates/home.html').read_text(encoding='utf-8'))
 E=lambda v:html.escape(str(v),quote=True)
 
 def stamp(s):
@@ -63,6 +65,8 @@ def valid_slug(slug):
 
 def discover():
     entries=[]; seen=set()
+    old=ROOT/'content/notes'
+    if old.exists() and any(not p.name.startswith(('.', '_')) for p in old.iterdir()):raise ValueError('旧 content/notes 仍有内容，请迁移至 content/workshop 后再构建')
     for category in CATS:
         folder=ROOT/'content'/category
         if not folder.is_dir():raise ValueError(f'缺少分类目录: {folder}')
@@ -98,29 +102,101 @@ def discover():
             title=' '.join(''.join(scan.title).split()) or slug
             text=' '.join(' '.join(scan.text).split())
             summary=m.get('description') or (text[:120]+('…' if len(text)>120 else ''))
-            entries.append(dict(slug=slug,title=title,category=category,summary=summary,tags=tags,date=date,updated=updated,route=route,legacy=legacy,legacy_type=m.get('blog:legacy-type',''),provenance=m.get('blog:provenance',''),source_note=m.get('blog:source-note',''),order=int(m.get('blog:order',1000000)),source=p,item=item,raw=raw,resources=scan.resources,search=text[:12000]))
+            entries.append(dict(slug=slug,title=title,category=category,summary=summary,tags=tags,date=date,updated=updated,route=route,legacy=legacy,legacy_type=m.get('blog:legacy-type',''),provenance=m.get('blog:provenance',''),source_note=m.get('blog:source-note',''),order=int(m.get('blog:order',1000000)),source=p,item=item,raw=raw,resources=scan.resources,search=text[:12000],cover_meta=m.get('blog:cover',''),content_type=m.get('blog:type','')))
     entries.sort(key=lambda n:(-(stamp(n['updated']).timestamp() if n['updated'] else 0),n['order'],n['slug']))
     return entries
 
 def page(title,body,path,current='',description=''):
     links=[('home','首页','/')]+[(k,v['title'],'/'+v['path']+'/') for k,v in CATS.items()]+[('all','归档','/all/'),('about','关于','/about/')]
     nav=''.join(f'<a href="{E(href)}"'+(' aria-current="page"' if k==current else '')+f'>{E(label)}</a>' for k,label,href in links)
-    return TEMPLATE.substitute(title=E(f'{title} · {SITE["title"]}' if title else SITE['title']),description=E(description or SITE['description']),canonical=E(ORIGIN+path),brand=E(SITE['title']),nav=nav,body=body,github=E(SITE['github']))
+    return TEMPLATE.substitute(title=E(f'{title} · {SITE["title"]}' if title else SITE['title']),description=E(description or SITE['description']),canonical=E(ORIGIN+path),brand=E(SITE['title']),nav=nav,body=body,github=E(SITE['github']),theme=E(CATS.get(current,{}).get('theme','manga')),section=E(current))
 
 def write(out,path,content):
     target=out/path.lstrip('/');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(content,encoding='utf-8')
 
-def record(n,heading='h2'):
-    date=date_label(n['updated']); category=CATS[n['category']]['title']; tags=n['tags']
-    taglinks=''.join(f'<a href="/all/?tag={quote(t,safe="")}#records">#{E(t)}</a>' for t in tags)
-    search=' '.join([n['title'],n['summary'],category,n['legacy_type'],*tags,n['search']])
-    return f'<li class="record" data-search="{E(search)}" data-tags="{E(json.dumps(tags,ensure_ascii=False))}"><div class="meta"><span>{E(category)}'+(f' / {E(n["legacy_type"])}' if n['legacy_type'] else '')+f'</span>{f"<time>{E(date)}</time>" if date else ""}</div><{heading}><a href="{E(n["route"])}">{E(n["title"])}</a></{heading}><p>{E(n["summary"])}</p><div class="tags">{taglinks}</div></li>'
+COVER_EXT={'.webp','.png','.jpg','.jpeg','.gif','.svg'}
 
-def catalog(entries, title, desc='', extra=''):
-    opts=''.join(f'<option value="{E(t)}">{E(t)} ({count})</option>' for t,count in sorted(Counter(t for n in entries for t in n['tags']).items()))
-    empty='<p class="empty">这里还没有公开内容。新增 HTML 后将自动显示。</p>' if not entries else ''
-    filters=f'<div class="filters"><label>搜索<input id="search" type="search" placeholder="标题、标签、正文关键词"></label><label>标签<select id="tag"><option value="">全部标签</option>{opts}</select></label></div><p class="muted" id="result-count" role="status">共 {len(entries)} 篇</p>' if entries else ''
-    return f'<section class="page-head"><p class="eyebrow">Content index</p><h1 class="page-title">{E(title)}</h1><p class="sub">{E(desc)}</p></section>{extra}<section id="records">{filters}{empty}<ul class="records" data-catalog>{"".join(record(n) for n in entries)}</ul><p id="no-results" class="empty" hidden>没有匹配的内容。</p></section>'
+def choose_cover(out,n):
+    """Resolve a local explicit cover, package cover, then deterministic art pool."""
+    m=n['cover_meta'].strip(); route=n['route']; category=n['category']
+    if m.lower()=='none':return '', '', 'none'
+    def resolve(ref):
+        if not ref or urlsplit(ref).scheme or urlsplit(ref).netloc:return None
+        dest=urlsplit(urljoin(route,ref)).path
+        # Restrict covers to public assets or this entry's own package.
+        if not (dest.startswith('/assets/') or dest.startswith(route)):return None
+        f=out/unquote(dest).lstrip('/')
+        if not f.resolve().is_relative_to(out.resolve()) or not f.is_file() or f.suffix.lower() not in COVER_EXT:return None
+        return dest,f
+    candidates=[]
+    if m:
+        hit=resolve(m)
+        if hit:candidates.append((*hit,'explicit'))
+        else:print(f'Warning: invalid/missing cover for {n["slug"]}: {m}; using fallback')
+    if not candidates and n['item'].is_dir():
+        for name in ('cover.webp','cover.png','cover.jpg','cover.jpeg','cover.gif','cover.svg'):
+            hit=resolve(name)
+            if hit:candidates.append((*hit,'package'));break
+    if not candidates:
+        root=out/'assets/visual'/category/'covers'
+        tags={t.casefold() for t in n['tags']}
+        groups=SITE.get('cover_tags',{}).get(category,{})
+        matches=[(len(tags&{x.casefold() for x in ts}),group) for group,ts in groups.items()]
+        ranked=[group for score,group in sorted(matches,key=lambda x:-x[0]) if score>0]+['default']
+        for group in ranked:
+            pool=sorted(f for f in (root/group).glob('*') if f.is_file() and f.suffix.lower() in COVER_EXT)
+            if pool:
+                # Rendezvous hashing: stable across builds, minimal changes when adding assets.
+                f=max(pool,key=lambda x:hashlib.sha256((n['slug']+'|'+x.name).encode()).digest())
+                candidates.append(('/'+f.relative_to(out).as_posix(),f,'tag' if group!='default' else 'default'));break
+    if not candidates:return '', '', 'none'
+    url,f,kind=candidates[0]
+    if f.suffix.lower() in ('.gif','.webp','.png'):
+        try:
+            with Image.open(f) as im:
+                if getattr(im,'is_animated',False):
+                    key=hashlib.sha256(f.read_bytes()).hexdigest()[:24]; poster=out/'assets/generated/posters'/f'{key}.webp'
+                    poster.parent.mkdir(parents=True,exist_ok=True)
+                    im.seek(0); frame=im.convert('RGBA');frame.thumbnail((480,280));frame.save(poster,'WEBP',quality=85)
+                    return '/'+poster.relative_to(out).as_posix(),url,kind
+        except (OSError,ValueError) as exc:print(f'Warning: thumbnail cannot be decoded: {f.name}: {exc}');return '', '', 'none'
+    return url,'',kind
+
+def record(n,heading='h2',base='/all/'):
+    date=date_label(n['updated']); category=CATS[n['category']]['title']; tags=n['tags']
+    taglinks=''.join(f'<a href="{E(base)}?tag={quote(t,safe="")}#records">#{E(t)}</a>' for t in tags)
+    search=' '.join([n['title'],n['summary'],category,n['legacy_type'],n['content_type'],*tags,n['search']])
+    cover=n.get('cover',''); anim=n.get('cover_animation','')
+    thumb=(f'<a class="thumb" href="{E(n["route"])}" tabindex="-1" aria-hidden="true"><img src="{E(cover)}" alt="" loading="lazy" width="240" height="130"'+(f' data-animated="{E(anim)}"' if anim else '')+'></a>') if cover else ''
+    typ=n['legacy_type'] or n['content_type']
+    type_names={'note':'知识手记','research':'学术探索','guide':'技术实践','project':'项目','experiment':'实验','art':'数字艺术'}
+    meta=E(type_names.get(typ,typ) or category)
+    return f'<li class="record{ "" if cover else " no-cover"}" data-search="{E(search)}" data-tags="{E(json.dumps(tags,ensure_ascii=False))}" data-type="{E(typ)}">{thumb}<div class="record-body"><{heading}><a href="{E(n["route"])}">{E(n["title"])}</a></{heading}><p>{E(n["summary"])}</p></div><div class="meta"><span>{meta} {E(date)}</span><div class="tags">{taglinks}</div></div></li>'
+
+def catalog(entries, title, desc='', extra='', current='', all_entries=None, path='/all/'):
+    counts=Counter(t for n in entries for t in n['tags'])
+    opts=''.join(f'<option value="{E(t)}">{E(t)} ({count})</option>' for t,count in sorted(counts.items()))
+    types=Counter(n['legacy_type'] or n['content_type'] for n in entries if n['legacy_type'] or n['content_type'])
+    names={'note':'知识手记','research':'学术探索','guide':'技术实践','project':'项目','experiment':'实验','art':'数字艺术'}
+    type_options=''.join(f'<option value="{E(t)}">{E(names.get(t,t))} ({c})</option>' for t,c in sorted(types.items()))
+    type_filter=f'<label>类型<select id="kind"><option value="">全部类型</option>{type_options}</select></label>' if types else ''
+    empty='<p class="empty">暂无内容。</p>' if not entries else ''
+    filters=f'<div class="filters"><label>搜索<input id="search" type="search" placeholder="标题、标签、正文关键词"></label><label>标签<select id="tag"><option value="">全部标签</option>{opts}</select></label>{type_filter}<label>每页<select id="page-size"><option value="8">8</option><option value="12">12</option><option value="24">24</option></select></label></div><p class="record-count" id="result-count" role="status">共 {len(entries)} 篇</p>' if entries else ''
+    cfg=CATS.get(current,{})
+    banner=cfg.get('banner')
+    art=f'<img src="{E(banner)}" alt="">' if banner else ''
+    en=f'<small>{E(cfg["english"].upper())}</small>' if cfg else ''
+    banner_html=f'<section class="category-banner frame{ "" if art else " no-art"}">{art}<h1>{E(title)}{en}</h1></section>'
+    main=f'<div class="catalog-main frame">{banner_html if current not in CATS else ""}<section class="catalog-inner" id="records"><header class="section-head"><h2><span class="prompt-mark" aria-hidden="true">&gt;_</span> 内容索引 <small>/ INDEX</small></h2><span class="muted">{len(entries)} entries</span></header>{filters}{empty}<ul class="records" data-catalog>{"".join(record(n,base=path) for n in entries)}</ul><nav id="pagination" class="pagination" aria-label="分页" hidden></nav><p id="no-results" class="empty" hidden>没有匹配的内容。</p></section></div>'
+    if current not in CATS:return '<div class="simple-index">'+main+'</div>'
+    all_entries=all_entries if all_entries is not None else entries
+    directories=''.join(f'<a href="/{E(v["path"])}/"'+(' aria-current="page"' if k==current else '')+f'><span>&gt; {E(v["title"])}</span><small>[{sum(n["category"]==k for n in all_entries):02d}]</small></a>' for k,v in CATS.items())
+    tags=''.join(f'<a href="{E(path)}?tag={quote(t,safe="")}#records">#{E(t)} ({c})</a>' for t,c in counts.most_common(12))
+    side=f'<aside class="side"><section class="panel"><h2 class="panel-title">~/contents</h2><nav class="directory">{directories}<a href="/all/"><span>&gt; 归档</span><small>[{len(all_entries)}]</small></a></nav></section>'
+    if extra:side+=f'<section class="panel"><h2 class="panel-title">~/types</h2>{extra}</section>'
+    if tags:side+=f'<section class="panel"><h2 class="panel-title">~/tags</h2><div class="tags-nav">{tags}</div></section>'
+    if cfg.get('sidebar'):side+=f'<figure class="side-art-frame frame"><img class="side-art" src="{E(cfg["sidebar"])}" alt=""></figure>'
+    return f'{banner_html}<div class="catalog-layout">{side}</aside>{main}</div>'
 
 def redirect(out,path,target):
     write(out,path.lstrip('/')+'index.html',f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={E(target)}"><link rel="canonical" href="{E(ORIGIN+target)}"><title>继续浏览</title></head><body><a href="{E(target)}">继续浏览</a></body></html>')
@@ -154,24 +230,7 @@ def build():
     with tempfile.TemporaryDirectory(prefix='.build-',dir=ROOT) as tmp:
         out=Path(tmp)/'site';out.mkdir();shutil.copytree(ROOT/'assets',out/'assets');write(out,'.nojekyll','')
         paths=['/','/all/','/about/']
-        cards=[]
-        for i,(k,c) in enumerate(CATS.items(),1):
-            group=[n for n in entries if n['category']==k];href='/'+c['path']+'/'
-            cards.append(f'<a class="space" href="{href}"><span class="num">0{i} / {E(c["english"])}</span><h2>{E(c["title"])}</h2><p>{E(c["description"])}</p><span class="end"><span>{len(group)} 篇 · '+('已有内容' if group else '尚无内容')+'</span><span>→</span></span></a>')
-            legacy_nav='<nav class="legacy-types" aria-label="历史文章类型">'+''.join(f'<a href="/{v}/">{E(t)} · {sum(n["legacy_type"]==t for n in group)}</a>' for t,v in LEGACY.items())+'</nav>' if k=='journal' else ''
-            write(out,href+'index.html',page(c['title'],catalog(group,c['title'],c['description'],legacy_nav),href,k));paths.append(href)
-        home=f'<section class="hero"><p class="eyebrow">Personal digital space / 个人数字空间</p><h1>{E(SITE["description"])}</h1><p class="sub">从文字记录出发，向知识与创造延伸。</p><img class="hero-image" src="/assets/wind-in-trees.webp" alt="风中的绿树与草地" width="2125" height="740"></section><section class="spaces" aria-label="三个内容空间">{"".join(cards)}</section><section><header class="section-head"><h2>最近内容</h2><a href="/all/">全部 {len(entries)} 篇 →</a></header><ul class="records">{"".join(record(n,"h3") for n in entries[:6])}</ul></section>'
-        write(out,'index.html',page('',home,'/','home'))
-        write(out,'all/index.html',page('归档',catalog(entries,'全部内容','可按关键词与标签检索。'),'/all/','all'))
-        write(out,'about/index.html',page('关于','<section class="about"><p class="eyebrow">About</p><h1 class="page-title">关于这个空间</h1><p>走心旁白保存历史文字；知识手记沉淀学习与实践；数字工坊展示独立网页与作品。</p><p>网站采用 HTML-first 与投放即发布的维护方式，通过 GitHub Actions 自动构建静态页面。无需数据库。</p></section>','/about/','about'))
-        write(out,'404.html',page('未找到','<section class="page-head"><h1>这页暂时不在这里。</h1><p><a href="/">返回首页</a> · <a href="/all/">浏览归档</a></p></section>','/404.html'))
-        for typ,p in LEGACY.items():
-            group=[n for n in entries if n['legacy_type']==typ]; href='/'+p+'/'
-            write(out,href+'index.html',page(typ,catalog(group,typ,'走心旁白 · 历史分类','<p><a href="/journal/">← 返回走心旁白</a></p>'),href,'journal'));paths.append(href)
-            # Old paginated URLs remain resolvable; the new full index contains the same records.
-            for i in range(2, (len(group)+9)//10+1):redirect(out,f'{href}page/{i}/',href+'#records')
-        for i in range(2,max(5,(len(entries)+9)//10)+1):
-            redirect(out,f'/all/page/{i}/','/all/#records');redirect(out,f'/page/{i}/','/all/#records')
+        # Copy every page/package first so cover resolution can inspect final public paths.
         for n in entries:
             target=out/ unquote(n['route']).lstrip('/')
             if target.exists():raise ValueError(f'输出路径冲突: {n["route"]}')
@@ -179,14 +238,34 @@ def build():
             else:target.mkdir(parents=True);shutil.copyfile(n['source'],target/'index.html')
             # Keep arbitrary new HTML byte-identical. Only migrated legacy gets host-specific canonical.
             if n['legacy']:
-                f=target/'index.html'; raw=f.read_text(encoding='utf-8'); raw=raw.replace('</head>',f'<link rel="canonical" href="{E(ORIGIN+n["route"])}"></head>',1);f.write_text(raw,encoding='utf-8')
+                f=target/'index.html'; raw=f.read_text(encoding='utf-8'); raw=raw.replace('>个人数字空间</a>','>4444hao</a>').replace('</head>',f'<link rel="canonical" href="{E(ORIGIN+n["route"])}"></head>',1);f.write_text(raw,encoding='utf-8')
             paths.append(n['route'])
-        public=[{k:v for k,v in n.items() if k not in ('source','item','raw','resources','search','order')} for n in entries]
+        for n in entries:
+            n['cover'],n['cover_animation'],n['cover_source']=choose_cover(out,n)
+        for k,c in CATS.items():
+            group=[n for n in entries if n['category']==k];href='/'+c['path']+'/'
+            legacy_nav='<nav class="legacy-types" aria-label="历史文章类型">'+''.join(f'<a href="/{v}/"><span>{E(t)}</span><span>{sum(n["legacy_type"]==t for n in group)}</span></a>' for t,v in LEGACY.items())+'</nav>' if k=='journal' else ''
+            write(out,href+'index.html',page(c['title'],catalog(group,c['title'],c['description'],legacy_nav,k,entries,href),href,k));paths.append(href)
+        home=HOME.substitute(canonical=E(ORIGIN+'/'),**{k:E(v) for k,v in SITE['home'].items()})
+        write(out,'index.html',home)
+        redirect(out,'/knowledge/','/workshop/')
+        write(out,'all/index.html',page('归档',catalog(entries,'全部内容'),'/all/','all'))
+        write(out,'about/index.html',page('关于','<section class="about panel"><h1 class="page-title">4444hao</h1><p>走心旁白 · 数字工坊</p><p><a href="/feed.xml">RSS</a> · <a href="https://github.com/4444Hao">GitHub</a></p></section>','/about/','about'))
+        write(out,'404.html',page('未找到','<section class="page-head"><h1>页面未找到</h1><p><a href="/">返回首页</a> · <a href="/all/">浏览归档</a></p></section>','/404.html'))
+        for typ,p in LEGACY.items():
+            group=[n for n in entries if n['legacy_type']==typ]; href='/'+p+'/'
+            write(out,href+'index.html',page(typ,catalog(group,typ,'','', 'journal',entries,href),href,'journal'));paths.append(href)
+            for i in range(2,max(2,(len(group)+9)//10)+1):redirect(out,f'{href}page/{i}/',href+'#records')
+        for i in range(2,max(6,(len(entries)+9)//10)+1):
+            redirect(out,f'/all/page/{i}/','/all/#records');redirect(out,f'/page/{i}/','/all/#records')
+        public=[{k:v for k,v in n.items() if k not in ('source','item','raw','resources','search','order','cover_meta')} for n in entries]
         write(out,'index.json',json.dumps(public,ensure_ascii=False,indent=2)+'\n');write(out,'feed.xml',rss(entries))
         s=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
         for p in paths:ET.SubElement(ET.SubElement(s,'url'),'loc').text=ORIGIN+p
         write(out,'sitemap.xml',ET.tostring(s,encoding='unicode',xml_declaration=True));write(out,'robots.txt',f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
         check_resources(out,entries)
+        for ref in [*SITE['home'].values(),*(c.get(k) for c in CATS.values() for k in ('banner','sidebar'))]:
+            if ref and (not ref.startswith('/assets/') or not (out/ref.lstrip('/')).is_file()):raise ValueError(f'站点艺术素材不存在: {ref}')
         # Publish only after complete validation; prior local dist survives validation failures.
         if dest.exists():shutil.rmtree(dest)
         shutil.move(str(out),str(dest))

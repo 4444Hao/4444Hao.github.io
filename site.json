@@ -1,11 +1,28 @@
 {
-  "title": "十九画肆 · 个人数字空间",
-  "description": "记录所思，积累所学，展示所造。",
+  "title": "4444hao",
+  "description": "走心旁白 · 数字工坊",
   "url": "https://4444hao.github.io",
   "github": "https://github.com/4444Hao",
   "categories": {
-    "journal": {"title":"走心旁白","english":"Journal","path":"journal","description":"文字、生活与思考的记录。"},
-    "notes": {"title":"知识手记","english":"Notes","path":"knowledge","description":"学习、技术与知识的积累。"},
-    "workshop": {"title":"数字工坊","english":"Workshop","path":"workshop","description":"项目、交互网页与数字作品。"}
+    "journal": {"title":"走心旁白","english":"Journal","path":"journal","description":"", "theme":"manga", "banner":"/assets/visual/journal/banner.webp", "sidebar":"/assets/visual/journal/sidebar.webp"},
+    "workshop": {"title":"数字工坊","english":"Workshop","path":"workshop","description":"", "theme":"graphite", "banner":"/assets/visual/workshop/banner.webp", "sidebar":"/assets/visual/workshop/sidebar.webp"}
+  },
+  "home": {
+    "scene":"/assets/visual/home/threshold.webp",
+    "journal":"/assets/visual/home/journal-door.webp",
+    "workshop":"/assets/visual/home/workshop-door.webp"
+  },
+  "cover_tags": {
+    "journal": {
+      "nature":["自然","风","草木","植物","季节"],
+      "memory":["回忆","时间","校园","日常","关系"],
+      "reading":["阅读","学习","书籍","文字"],
+      "solitude":["独处","思考","情绪","意义","选择"]
+    },
+    "workshop": {
+      "mathematics":["数学","线性代数","几何","概率"],
+      "computing":["计算机","AI","LLM","Python","Obsidian","终端","ASCII","编程"],
+      "research":["科研","学术","分子动力学","VACNT","仿真","LAMMPS"]
+    }
   }
 }

@@ -1,14 +1,10 @@
-# 本地迁移测试
+# V3.0 验证记录
 
-PASS 初始分类 50/0/0；草稿未发布
-PASS 50 篇历史文章的渲染正文逐字节一致、永久链接保留
-PASS 旧版所有 index.html 路径可访问（分页兼容跳转）
-PASS 原有 RSS 最近 20 条 GUID 与顺序保持
-PASS 新增单文件（中文名）、网页包、附属页面、草稿过滤、索引与原样发布
-PASS 移动分类后 URL 不变
-PASS 重复 slug 拒绝构建且保留此前 dist
-PASS 缺失静态资源拒绝构建且保留此前 dist
-PASS 删除内容后索引及输出同步删除
-PASS Cloudflare 构建域名切换、RSS GUID 不变
+本地 Python 构建成功：50 篇公开 HTML，journal=50，workshop=0。
 
-实际 GitHub Actions、Cloudflare 凭证及在线部署未运行。未逐个验证外链或浏览器交互。
+- 与 V2 ZIP 比对：50 份历史 HTML 源文件逐字节一致；所有历史文章路由存在。
+- 首页仅两入口；栏目 theme 属性分别为 manga / graphite；旧 /knowledge/ 跳转 workshop；旧类型目录保留。
+- 自动封面：历史全部匹配；显式指定、网页包 GIF、标签匹配、缺省、关闭封面通过测试；动画首帧生成通过。
+- 模拟新增独立 HTML、移动分类（永久链接不变）、删除、重复 slug、缺失本地资源、构建失败保留上一次 dist 均通过。
+- 本地页面的 href/src 等静态资源检查通过。
+- Chromium 自动预览尝试被环境管理员 URL 策略阻止（ERR_BLOCKED_BY_ADMINISTRATOR），未获得真实浏览器截图、未完成浏览器事件与响应式的实际运行测试。请在本机预览；GitHub Actions 与 Cloudflare 真实部署尚未验证。

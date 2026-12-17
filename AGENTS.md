@@ -1,10 +1,9 @@
-# Blog maintenance protocol / Drop-to-Publish v1.0
+# 4444hao maintenance contract
 
-- `content/journal`, `content/notes`, `content/workshop` are the only three publishing categories. Do not add categories without owner approval. No manual home or index edits for content updates.
-- HTML is the publishable source. A direct `.html` file or direct child directory with `index.html` is one entry. Preserve arbitrary HTML, CSS, JS and relative assets; never inject external code into independent pages. Only historical entries get canonical metadata at build time.
-- Slugs are globally unique and stable. New URLs are `/p/{slug}/`; migrated articles keep `/essays/{slug}/`. Folder moves do not change the URL. Preserve `blog:slug` if renaming. `/notes/` is old short notes; the new Notes landing is `/knowledge/`.
-- Preserve historical article bodies, source attribution, types, explicit dates and tags. Do not bulk rewrite dates or invent original creation times. All historical public entries are in Journal. Legacy Markdown, private drafts and source archive remain outside the public repo.
-- `dist/` is generated only; never commit generated output. `python scripts/build.py` uses Python 3.10+ standard library only. Build before commit, check expected entry counts, check links and manually test interactive pages where relevant.
-- Public repo and its history are visible. Never commit private drafts, API keys, credentials or sensitive material, even inside a skipped folder or HTML with draft metadata. Review all third-party JS. Do not mirror a private Obsidian vault.
-- Keep main branch and both deployment workflows, retain repository settings/Secrets. Do not add deployments for unrelated sites, especially MyReview. Keep production host config unless the owner approves.
-- Never move or rename SideNote-associated Markdown or parent directories outside Obsidian. Work with a separate copy.
+- 固定两个公开内容目录：content/journal 与 content/workshop。不得增加一级内容栏目。知识手记是 workshop 内的类型。
+- 首页只显示 4444hao 与两扇门的入口；不加头像、最近文章、宣传语、统计。
+- Journal 是浅色漫画档案；Workshop 是深色石墨终端。统一紧凑导航和索引结构。艺术素材可替换，禁止把整张含 UI 文字的概念图当成页面；真实文字、链接和焦点状态须由 HTML 实现。
+- Drop-to-Publish：新 HTML 或网页包自动索引，分类由目录确定；封面和其他元数据可选，不能要求编辑手工索引。
+- 封面规则见 README。不要自动改写新 HTML 正文、CSS、JS，不要将未授权头像重复用作插画。保留历史原文、slug、日期、RSS GUID；保留 /essays/{slug}/ 与 /notes/ 等兼容路径。
+- 禁止将 dist、私人原稿、草稿或凭证提交到公开仓库。不要修改 .git，不使用 force push。修改后先运行 python scripts/build.py；检查 50 篇历史文章、两分类、旧链接、样式、搜索与封面。
+- 现有 Cloudflare 工作流是可选双部署，不要随意修改域名/项目名或泄露 secrets。

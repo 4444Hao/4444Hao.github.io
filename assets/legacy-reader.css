@@ -1,3 +1,5 @@
 @import url('/assets/style.css');
 @import url('/assets/graph.css');
 .legacy-shell{max-width:860px;margin:auto;padding:24px 24px 48px}.legacy-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:32px;font-family:var(--sans);font-size:14px}.legacy-top a{color:var(--green)}.legacy-shell .essay{max-width:680px}.legacy-shell .article-toc:not(.article-toc-compact){display:none}.legacy-shell .article-toc-compact{display:block}.legacy-shell .article-toc-compact summary{cursor:pointer}.legacy-shell .essay-neighbors{display:flex;justify-content:space-between;gap:12px}.legacy-footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:13px}@media(max-width:600px){.legacy-shell{padding:12px 18px 32px}}
+/* V3: preserve the reading layout; unify only palette and identity. */
+:root{--paper:#fbfaf7;--ink:#222;--muted:#666;--green:#333;--line:#c8c5bf}

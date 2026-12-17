@@ -1,0 +1,9 @@
+/* V3.2: complete artwork, no cover cropping or hard 67% panel seam. */
+.category-banner:not(.no-art){height:auto;min-height:0;padding:0;display:block;position:relative;overflow:hidden;background:var(--panel)}
+.category-banner:not(.no-art)::before{display:none}
+.category-banner:not(.no-art) > img,body[data-theme=graphite] .category-banner:not(.no-art) > img{position:static;inset:auto;width:100%;max-width:none;height:auto;display:block;object-fit:contain;object-position:center;mask-image:none;filter:none;opacity:1;z-index:auto}
+.category-banner:not(.no-art) > h1{position:absolute;z-index:1;inset:50% auto auto 4%;transform:translateY(-50%);max-width:36%;font-size:clamp(25px,3.3vw,48px);letter-spacing:.08em;line-height:1.2;margin:0;overflow-wrap:normal;color:#111}
+body[data-theme=graphite] .category-banner:not(.no-art) > h1{color:#eee}
+.category-banner:not(.no-art) > h1 small{margin-top:8px;font-size:clamp(9px,1vw,13px)}
+.record[hidden],.pagination[hidden],#no-results[hidden]{display:none!important}
+@media(max-width:780px){.category-banner:not(.no-art) > h1{font-size:clamp(15px,4.3vw,30px);letter-spacing:0;max-width:40%}.category-banner:not(.no-art) > h1 small{font-size:clamp(7px,1.6vw,11px);margin-top:3px;letter-spacing:.11em}}
