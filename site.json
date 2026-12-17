@@ -1,19 +1,11 @@
 {
-  "title": "走心旁白",
-  "description": "我的文字与记录。",
+  "title": "十九画肆 · 个人数字空间",
+  "description": "记录所思，积累所学，展示所造。",
   "url": "https://4444hao.github.io",
   "github": "https://github.com/4444Hao",
   "categories": {
-    "随笔": "essays",
-    "短记": "notes",
-    "摘录": "excerpts",
-    "专题整理": "collections"
-  },
-  "sectionDescriptions": {
-    "随笔": "关于经历和想法。",
-    "短记": "简短记录。",
-    "摘录": "读到并保存的文字。",
-    "专题整理": "按主题整理的笔记。",
-    "全部笔记": "所有公开的笔记。"
+    "journal": {"title":"走心旁白","english":"Journal","path":"journal","description":"文字、生活与思考的记录。"},
+    "notes": {"title":"知识手记","english":"Notes","path":"knowledge","description":"学习、技术与知识的积累。"},
+    "workshop": {"title":"数字工坊","english":"Workshop","path":"workshop","description":"项目、交互网页与数字作品。"}
   }
 }
