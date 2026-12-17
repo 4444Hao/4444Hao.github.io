@@ -2,6 +2,7 @@
 from __future__ import annotations
 import html, json, os, re, shutil, subprocess, tempfile, hashlib
 from PIL import Image
+from cover_art import generated_cover
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
@@ -101,7 +102,8 @@ def discover():
                 if d:stamp(d)
             title=' '.join(''.join(scan.title).split()) or slug
             text=' '.join(' '.join(scan.text).split())
-            summary=m.get('description') or (text[:120]+('…' if len(text)>120 else ''))
+            summary=(m.get('description') or '').strip()
+            if not summary and category=='journal':summary=text[:120]+('…' if len(text)>120 else '')
             entries.append(dict(slug=slug,title=title,category=category,summary=summary,tags=tags,date=date,updated=updated,route=route,legacy=legacy,legacy_type=m.get('blog:legacy-type',''),provenance=m.get('blog:provenance',''),source_note=m.get('blog:source-note',''),order=int(m.get('blog:order',1000000)),source=p,item=item,raw=raw,resources=scan.resources,search=text[:12000],cover_meta=m.get('blog:cover',''),content_type=m.get('blog:type','')))
     entries.sort(key=lambda n:(-(stamp(n['updated']).timestamp() if n['updated'] else 0),n['order'],n['slug']))
     return entries
@@ -138,6 +140,8 @@ def choose_cover(out,n):
         for name in ('cover.webp','cover.png','cover.jpg','cover.jpeg','cover.gif','cover.svg'):
             hit=resolve(name)
             if hit:candidates.append((*hit,'package'));break
+    if not candidates and category=='workshop':
+        return generated_cover(out,n)
     if not candidates:
         root=out/'assets/visual'/category/'covers'
         tags={t.casefold() for t in n['tags']}
@@ -160,7 +164,9 @@ def choose_cover(out,n):
                     poster.parent.mkdir(parents=True,exist_ok=True)
                     im.seek(0); frame=im.convert('RGBA');frame.thumbnail((480,280));frame.save(poster,'WEBP',quality=85)
                     return '/'+poster.relative_to(out).as_posix(),url,kind
-        except (OSError,ValueError) as exc:print(f'Warning: thumbnail cannot be decoded: {f.name}: {exc}');return '', '', 'none'
+        except (OSError,ValueError) as exc:
+            print(f'Warning: thumbnail cannot be decoded: {f.name}: {exc}')
+            return generated_cover(out,n) if category=='workshop' else ('','','none')
     return url,'',kind
 
 def record(n,heading='h2',base='/all/'):
@@ -172,7 +178,8 @@ def record(n,heading='h2',base='/all/'):
     typ=n['legacy_type'] or n['content_type']
     type_names={'note':'知识手记','research':'学术探索','guide':'技术实践','project':'项目','experiment':'实验','art':'数字艺术'}
     meta=E(type_names.get(typ,typ) or category)
-    return f'<li class="record{ "" if cover else " no-cover"}" data-search="{E(search)}" data-tags="{E(json.dumps(tags,ensure_ascii=False))}" data-type="{E(typ)}">{thumb}<div class="record-body"><{heading}><a href="{E(n["route"])}">{E(n["title"])}</a></{heading}><p>{E(n["summary"])}</p></div><div class="meta"><span>{meta} {E(date)}</span><div class="tags">{taglinks}</div></div></li>'
+    summary_html=f'<p>{E(n["summary"])}</p>' if n['summary'] else ''
+    return f'<li class="record{ "" if cover else " no-cover"}" data-search="{E(search)}" data-tags="{E(json.dumps(tags,ensure_ascii=False))}" data-type="{E(typ)}">{thumb}<div class="record-body"><{heading}><a href="{E(n["route"])}">{E(n["title"])}</a></{heading}>{summary_html}</div><div class="meta"><span>{meta} {E(date)}</span><div class="tags">{taglinks}</div></div></li>'
 
 def catalog(entries, title, desc='', extra='', current='', all_entries=None, path='/all/'):
     counts=Counter(t for n in entries for t in n['tags'])
