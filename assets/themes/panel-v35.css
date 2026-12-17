@@ -1,0 +1,29 @@
+/* V3.5: one shared diagonal composition; journal only. */
+body[data-section=journal]{--paper:#f2f2f2;--panel:#fff;--ink:#101010;--strong:#111;--line:#888}
+body[data-section=journal] .shell{width:min(1320px,84vw);max-width:1320px}
+body[data-section=journal]{--canvas:min(1320px,84vw)}
+body[data-section=journal] .top{margin-top:12px;min-height:48px}
+body[data-section=journal] .category-banner:not(.no-art){margin-bottom:9px}
+body[data-section=journal] .catalog-layout{gap:12px;grid-template-columns:minmax(210px,28%) minmax(0,1fr);align-items:stretch}
+body[data-section=journal] .side{gap:9px;align-content:stretch;grid-template-rows:repeat(3,auto) minmax(0,1fr)}
+body[data-section=journal] .side-art-frame{min-height:150px;display:flex;align-items:stretch}
+body[data-section=journal] .side-art-frame .side-art{aspect-ratio:auto;min-height:0;object-fit:cover;object-position:center;flex:1}
+body[data-section=journal] .record h2{font-size:19px;font-weight:700}
+body[data-section=journal] .record .thumb{border:1.5px solid #111}
+body[data-section=journal] .section-head{padding-bottom:9px}
+body[data-section=journal] .record{min-height:76px;padding-block:8px}
+body[data-section=journal] .panel-title{margin-bottom:6px}
+body[data-section=journal] .panel-shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1;display:block}
+body[data-section=journal] .panel-stroke{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;display:block}
+body[data-section=journal] .v35-framed{position:relative;isolation:isolate;border:0;outline:0;background:transparent;overflow:visible;}
+body[data-section=journal] .v35-framed.category-banner{background:transparent;overflow:visible;}
+body[data-section=journal] .v35-framed.category-banner>img{clip-path:polygon(2px 2px,calc(100% - 2px) 2px,calc(100% - 2px) calc(100% - 18px),2px calc(100% - 2px))}
+body[data-section=journal] .v35-framed.panel{padding:13px 26px 13px 16px;}
+body[data-section=journal] .v35-framed.catalog-main{padding-left:41px;padding-top:9px;}
+body[data-section=journal] .v35-framed.catalog-main .catalog-inner{padding:12px 18px 15px 7px;}
+body[data-section=journal] .v35-framed.catalog-main::after{opacity:.5;right:3px;top:3px}
+body[data-section=journal] .v35-framed.side-art-frame{position:relative;overflow:visible;min-height:190px;display:block}
+body[data-section=journal] .v35-framed.side-art-frame .side-art{position:absolute;top:0;left:0;width:calc(100% + 36px);max-width:none;height:100%;object-fit:cover;}
+body[data-section=journal] .v35-framed.side-art-frame .panel-shape{z-index:-1}
+@media(max-width:1100px){body[data-section=journal] .shell{width:calc(100% - 32px)}body[data-section=journal] .catalog-layout{grid-template-columns:210px minmax(0,1fr);gap:8px}body[data-section=journal] .side{grid-template-rows:none;align-content:start}body[data-section=journal] .side-art-frame .side-art{aspect-ratio:1/1.1}}
+@media(max-width:780px){body[data-section=journal] .shell{width:calc(100% - 16px)}body[data-section=journal] .catalog-layout{grid-template-columns:1fr;gap:6px}body[data-section=journal] .side{align-content:start;gap:6px}body[data-section=journal] .side-art-frame{display:none}body[data-section=journal] .record h2{font-size:16px}body[data-section=journal] .record{min-height:72px}}

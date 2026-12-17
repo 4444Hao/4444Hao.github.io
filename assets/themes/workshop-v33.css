@@ -1,0 +1,36 @@
+/* V3.3: concrete and paper collage. Scoped exclusively to Workshop. */
+body[data-theme=graphite][data-section=workshop]{color-scheme:light;--paper:#b4b4b4;--panel:#f2f2f2;--ink:#161616;--muted:#555;--line:#9b9b9b;--strong:#282828;--hover:#e1e1e1;--sheet:url('../visual/workshop/paper-v33.webp');background:var(--paper) url('../visual/workshop/concrete-v33.webp') repeat;font-size:14px}
+body[data-section=workshop]::before,body[data-section=workshop]::after{display:none}
+body[data-section=workshop] .top,body[data-section=workshop] .footer,body[data-section=workshop] .panel,body[data-section=workshop] .catalog-main,body[data-section=workshop] .category-banner,body[data-section=workshop] .side-art-frame{background:var(--panel) var(--sheet) repeat;border:1px solid #a4a4a4;border-image:none;outline:0;box-shadow:1px 3px 7px #0003}
+body[data-section=workshop] .top{margin-top:13px;padding:9px 24px;min-height:54px}
+body[data-section=workshop] .brand{font:700 23px/1.2 var(--mono)}
+body[data-section=workshop] .top nav a{font-weight:600;padding:5px 13px}
+body[data-section=workshop] .main{margin-top:10px}
+/* Actual image is its original ratio. No redraw, inversion, stretching or cropping. */
+body[data-theme=graphite][data-section=workshop] .workshop-banner:not(.no-art){display:grid;grid-template-columns:minmax(0,36%) minmax(0,64%);gap:0;align-items:center;height:auto;padding:12px 15px;overflow:visible;position:relative;margin-bottom:10px;clip-path:polygon(.15% .5%,23% .15%,43% .5%,64% 0,82% .4%,99.7% .1%,99.5% 30%,100% 65%,99.7% 99%,74% 99.6%,54% 99.1%,31% 100%,.2% 99.5%,0 60%,.25% 29%)}
+body[data-section=workshop] .workshop-heading{padding:18px clamp(12px,2.8vw,40px);min-width:0}
+body[data-theme=graphite][data-section=workshop] .workshop-banner .workshop-heading h1{position:static;transform:none;color:var(--ink);font:700 clamp(34px,4.8vw,66px)/1.2 var(--serif);letter-spacing:.03em;max-width:none;margin:0;overflow-wrap:normal}
+body[data-section=workshop] .workshop-heading h1 small{font:clamp(10px,1.15vw,17px)/1.7 var(--mono);letter-spacing:.30em;margin-top:10px}
+body[data-section=workshop] .title-rule{display:block;width:74px;border-top:2px solid #444;margin-top:18px}
+body[data-theme=graphite][data-section=workshop] .workshop-banner:not(.no-art)>img{position:static;display:block;width:100%;height:auto;max-width:100%;object-fit:contain;filter:grayscale(1) brightness(1.12) contrast(1.09);mask-image:none;opacity:1;box-shadow:0 0 0 1px #9b9b9b}
+body[data-section=workshop] .catalog-layout{gap:10px;grid-template-columns:minmax(190px,25%) minmax(0,1fr);align-items:start}
+body[data-section=workshop] .side{gap:8px;background:var(--panel) var(--sheet);box-shadow:1px 3px 7px #0002;border:1px solid #a4a4a4;padding:12px;clip-path:polygon(.2% 0,99.5% .2%,100% 25%,99.5% 50%,100% 75%,99.7% 100%,0 99.8%,.4% 65%,0 25%)}
+body[data-section=workshop] .side .panel{border:none;box-shadow:none;background:none;padding:6px 9px;outline:0}
+body[data-section=workshop] .panel-title{border-bottom:1px solid #555;padding-bottom:8px}
+body[data-section=workshop] .directory a[aria-current]{background:#242424;color:#f7f7f7}
+body[data-section=workshop] .side-art-frame{border:0;box-shadow:none;background:none;margin:0 8px 4px}
+body[data-section=workshop] .side-art{aspect-ratio:1.9;object-fit:contain;max-height:none;filter:grayscale(1) contrast(1.04);border:1px solid #aaa}
+body[data-section=workshop] .catalog-main{min-height:clamp(300px,30vw,390px);position:relative;padding:5px;clip-path:polygon(.15% .5%,25% 0,50% .25%,75% 0,99.7% .3%,100% 50%,99.6% 99.7%,75% 100%,48% 99.5%,25% 100%,.15% 99.8%,0 50%)}
+body[data-section=workshop] .catalog-main::after{width:13px;height:13px;inset:13px 13px auto auto;background:linear-gradient(#777,#777) center/1px 100% no-repeat,linear-gradient(#777,#777) center/100% 1px no-repeat;mask-image:none;opacity:.65}
+body[data-section=workshop] .catalog-inner{padding:17px 23px 20px}
+body[data-section=workshop] .section-head{padding-bottom:12px;border-bottom:1.5px solid #353535}
+body[data-section=workshop] .section-head h2{font:700 clamp(19px,2.1vw,27px)/1.2 var(--serif)}
+body[data-section=workshop] .workshop-empty{font:15px/1.9 var(--mono);margin:32px 8px 20px;padding:18px 23px;border:1px dashed #999;background:rgba(255,255,255,.20);color:#222;min-height:155px}
+body[data-section=workshop] .workshop-empty .empty-count{padding-left:1.2em;color:#666}
+body[data-section=workshop] .workshop-empty div:last-of-type{margin-top:12px}
+body[data-section=workshop] .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-section=workshop] .footer{margin-top:10px;min-height:38px}
+@media(max-width:780px){body[data-section=workshop] .top{padding:7px 9px;gap:5px}body[data-section=workshop] .brand{font-size:18px}body[data-section=workshop] .top nav a{padding:4px 6px}body[data-theme=graphite][data-section=workshop] .workshop-banner:not(.no-art){grid-template-columns:1fr;padding:9px}body[data-section=workshop] .workshop-heading{padding:10px 12px 14px}body[data-theme=graphite][data-section=workshop] .workshop-banner .workshop-heading h1{font-size:32px}body[data-section=workshop] .workshop-heading h1 small{margin-top:3px;font-size:11px}body[data-section=workshop] .title-rule{margin-top:8px}body[data-section=workshop] .catalog-layout{grid-template-columns:1fr;gap:8px}body[data-section=workshop] .side{grid-template-columns:1fr;padding:4px 8px}body[data-section=workshop] .catalog-main{min-height:245px}body[data-section=workshop] .catalog-inner{padding:10px 12px}body[data-section=workshop] .workshop-empty{margin:18px 0 8px;padding:10px 14px;min-height:0}}
+/* Paper registration marks and a compact mounted print, without changing the drawing. */
+body[data-section=workshop] .workshop-banner:not(.no-art)::before{display:block;content:'';position:absolute;inset:12px auto auto 12px;width:16px;height:16px;background:linear-gradient(#666,#666) center/1px 100% no-repeat,linear-gradient(#666,#666) center/100% 1px no-repeat;opacity:.7;z-index:2;mask-image:none;pointer-events:none}
+@media(min-width:781px){body[data-theme=graphite][data-section=workshop] .workshop-banner:not(.no-art)>img{width:auto;max-width:100%;max-height:365px;justify-self:end}body[data-section=workshop] .catalog-layout{align-items:stretch}body[data-section=workshop] .side{display:flex;flex-direction:column;gap:8px}body[data-section=workshop] .side-art-frame{margin-top:auto}body[data-section=workshop] .catalog-main{min-height:350px}}

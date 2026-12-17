@@ -107,8 +107,9 @@ def discover():
     return entries
 
 def page(title,body,path,current='',description=''):
-    links=[('home','首页','/')]+[(k,v['title'],'/'+v['path']+'/') for k,v in CATS.items()]+[('all','归档','/all/'),('about','关于','/about/')]
-    nav=''.join(f'<a href="{E(href)}"'+(' aria-current="page"' if k==current else '')+f'>{E(label)}</a>' for k,label,href in links)
+    links=[(k,v['title'],'/'+v['path']+'/') for k,v in CATS.items()]
+    if current=='all':current='journal-archive' 
+    nav=''.join(f'<a href="{E(href)}"'+(' aria-current="page"' if k==current or (k=='journal' and current=='journal-archive') else '')+f'>{E(label)}</a>' for k,label,href in links)
     return TEMPLATE.substitute(title=E(f'{title} · {SITE["title"]}' if title else SITE['title']),description=E(description or SITE['description']),canonical=E(ORIGIN+path),brand=E(SITE['title']),nav=nav,body=body,github=E(SITE['github']),theme=E(CATS.get(current,{}).get('theme','manga')),section=E(current))
 
 def write(out,path,content):
@@ -180,19 +181,27 @@ def catalog(entries, title, desc='', extra='', current='', all_entries=None, pat
     names={'note':'知识手记','research':'学术探索','guide':'技术实践','project':'项目','experiment':'实验','art':'数字艺术'}
     type_options=''.join(f'<option value="{E(t)}">{E(names.get(t,t))} ({c})</option>' for t,c in sorted(types.items()))
     type_filter=f'<label>类型<select id="kind"><option value="">全部类型</option>{type_options}</select></label>' if types else ''
-    empty='<p class="empty">暂无内容。</p>' if not entries else ''
+    empty=('<div class="empty workshop-empty" role="status"><div>~/workshop</div><div>&gt; ls</div><div class="empty-count">0 entries</div><div aria-hidden="true">&gt; <span class="cursor">_</span></div><span class="sr-only">暂无内容。</span></div>' if current=='workshop' else '<p class="empty">暂无内容。</p>') if not entries else ''
     filters=f'<div class="filters"><label>搜索<input id="search" type="search" placeholder="标题、标签、正文关键词"></label><label>标签<select id="tag"><option value="">全部标签</option>{opts}</select></label>{type_filter}<label>每页<select id="page-size"><option value="8">8</option><option value="12">12</option><option value="24">24</option></select></label></div><p class="record-count" id="result-count" role="status">共 {len(entries)} 篇</p>' if entries else ''
     cfg=CATS.get(current,{})
     banner=cfg.get('banner')
     art=f'<img src="{E(banner)}" alt="">' if banner else ''
     en=f'<small>{E(cfg["english"].upper())}</small>' if cfg else ''
     banner_html=f'<section class="category-banner frame{ "" if art else " no-art"}">{art}<h1>{E(title)}{en}</h1></section>'
-    main=f'<div class="catalog-main frame">{banner_html if current not in CATS else ""}<section class="catalog-inner" id="records"><header class="section-head"><h2><span class="prompt-mark" aria-hidden="true">&gt;_</span> 内容索引 <small>/ INDEX</small></h2><span class="muted">{len(entries)} entries</span></header>{filters}{empty}<ul class="records" data-catalog>{"".join(record(n,base=path) for n in entries)}</ul><nav id="pagination" class="pagination" aria-label="分页" hidden></nav><p id="no-results" class="empty" hidden>没有匹配的内容。</p></section></div>'
+    if current=='workshop':
+        art=f'<img src="{E(banner)}" alt="由原画衍生的石墨插画：桌前人物与房间中的奇异生物">' if banner else ''
+        banner_html=f'<section class="category-banner workshop-banner frame{ "" if art else " no-art"}"><div class="workshop-heading"><h1>{E(title)}{en}</h1><span class="title-rule" aria-hidden="true"></span></div>{art}</section>'
+    index_title='工作目录' if current=='workshop' else '内容索引'
+    index_en='CATALOG' if current=='workshop' else 'INDEX'
+    main=f'<div class="catalog-main frame">{banner_html if current not in CATS else ""}<section class="catalog-inner" id="records"><header class="section-head"><h2><span class="prompt-mark" aria-hidden="true">&gt;_</span> {index_title} <small>/ {index_en}</small></h2><span class="muted">{len(entries)} entries</span></header>{filters}{empty}<ul class="records" data-catalog>{"".join(record(n,base=path) for n in entries)}</ul><nav id="pagination" class="pagination" aria-label="分页" hidden></nav><p id="no-results" class="empty" hidden>没有匹配的内容。</p></section></div>'
     if current not in CATS:return '<div class="simple-index">'+main+'</div>'
     all_entries=all_entries if all_entries is not None else entries
     directories=''.join(f'<a href="/{E(v["path"])}/"'+(' aria-current="page"' if k==current else '')+f'><span>&gt; {E(v["title"])}</span><small>[{sum(n["category"]==k for n in all_entries):02d}]</small></a>' for k,v in CATS.items())
     tags=''.join(f'<a href="{E(path)}?tag={quote(t,safe="")}#records">#{E(t)} ({c})</a>' for t,c in counts.most_common(12))
-    side=f'<aside class="side"><section class="panel"><h2 class="panel-title">~/contents</h2><nav class="directory">{directories}<a href="/all/"><span>&gt; 归档</span><small>[{len(all_entries)}]</small></a></nav></section>'
+    archive_link=f'<a href="/all/"><span>&gt; 归档</span><small>[{sum(n["category"]=="journal" for n in all_entries)}]</small></a>' if current=='journal' else ''
+    side=f'<aside class="side"><section class="panel"><h2 class="panel-title">~/contents</h2><nav class="directory">{directories}{archive_link}</nav></section>'
+    if current=='workshop' and types:
+        extra='<nav class="legacy-types" aria-label="内容类型">'+''.join(f'<a href="{E(path)}?kind={quote(t,safe="")}#records"><span>{E(names.get(t,t))}</span><span>{c}</span></a>' for t,c in sorted(types.items()))+'</nav>' 
     if extra:side+=f'<section class="panel"><h2 class="panel-title">~/types</h2>{extra}</section>'
     if tags:side+=f'<section class="panel"><h2 class="panel-title">~/tags</h2><div class="tags-nav">{tags}</div></section>'
     if cfg.get('sidebar'):side+=f'<figure class="side-art-frame frame"><img class="side-art" src="{E(cfg["sidebar"])}" alt=""></figure>'
@@ -238,7 +247,7 @@ def build():
             else:target.mkdir(parents=True);shutil.copyfile(n['source'],target/'index.html')
             # Keep arbitrary new HTML byte-identical. Only migrated legacy gets host-specific canonical.
             if n['legacy']:
-                f=target/'index.html'; raw=f.read_text(encoding='utf-8'); raw=raw.replace('>个人数字空间</a>','>4444hao</a>').replace('</head>',f'<link rel="canonical" href="{E(ORIGIN+n["route"])}"></head>',1);f.write_text(raw,encoding='utf-8')
+                f=target/'index.html'; raw=f.read_text(encoding='utf-8'); raw=raw.replace('>个人数字空间</a>','>4444hao</a>').replace('<a href="/all/">归档</a></nav><article','<a href="/workshop/">数字工坊</a></nav><article').replace('</head>',f'<link rel="canonical" href="{E(ORIGIN+n["route"])}"></head>',1);f.write_text(raw,encoding='utf-8')
             paths.append(n['route'])
         for n in entries:
             n['cover'],n['cover_animation'],n['cover_source']=choose_cover(out,n)
@@ -249,11 +258,13 @@ def build():
         home=HOME.substitute(canonical=E(ORIGIN+'/'),**{k:E(v) for k,v in SITE['home'].items()})
         write(out,'index.html',home)
         redirect(out,'/knowledge/','/workshop/')
-        write(out,'all/index.html',page('归档',catalog(entries,'全部内容'),'/all/','all'))
+        journal_entries=[n for n in entries if n['category']=='journal']
+        write(out,'all/index.html',page('归档',catalog(journal_entries,'走心旁白 · 归档'),'/all/','all'))
+        redirect(out,'/archive/','/all/')
         write(out,'about/index.html',page('关于','<section class="about panel"><h1 class="page-title">4444hao</h1><p>走心旁白 · 数字工坊</p><p><a href="/feed.xml">RSS</a> · <a href="https://github.com/4444Hao">GitHub</a></p></section>','/about/','about'))
         write(out,'404.html',page('未找到','<section class="page-head"><h1>页面未找到</h1><p><a href="/">返回首页</a> · <a href="/all/">浏览归档</a></p></section>','/404.html'))
         for typ,p in LEGACY.items():
-            group=[n for n in entries if n['legacy_type']==typ]; href='/'+p+'/'
+            group=[n for n in journal_entries if n['legacy_type']==typ]; href='/'+p+'/'
             write(out,href+'index.html',page(typ,catalog(group,typ,'','', 'journal',entries,href),href,'journal'));paths.append(href)
             for i in range(2,max(2,(len(group)+9)//10)+1):redirect(out,f'{href}page/{i}/',href+'#records')
         for i in range(2,max(6,(len(entries)+9)//10)+1):

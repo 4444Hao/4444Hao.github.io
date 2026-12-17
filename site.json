@@ -1,11 +1,11 @@
 {
   "title": "4444hao",
   "description": "走心旁白 · 数字工坊",
-  "url": "https://4444hao.github.io",
+  "url": "https://4444hao.top",
   "github": "https://github.com/4444Hao",
   "categories": {
     "journal": {"title":"走心旁白","english":"Journal","path":"journal","description":"", "theme":"manga", "banner":"/assets/visual/journal/banner.webp", "sidebar":"/assets/visual/journal/sidebar.webp"},
-    "workshop": {"title":"数字工坊","english":"Workshop","path":"workshop","description":"", "theme":"graphite", "banner":"/assets/visual/workshop/banner.webp", "sidebar":"/assets/visual/workshop/sidebar.webp"}
+    "workshop": {"title":"数字工坊","english":"Workshop","path":"workshop","description":"", "theme":"graphite", "banner":"/assets/visual/workshop/integrated-v34.webp", "sidebar":"/assets/visual/workshop/leaf-v34.webp"}
   },
   "home": {
     "scene":"/assets/visual/home/threshold.webp",
