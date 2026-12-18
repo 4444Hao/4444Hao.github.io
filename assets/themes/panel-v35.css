@@ -17,9 +17,14 @@ body[data-section=journal] .panel-shape{position:absolute;inset:0;width:100%;hei
 body[data-section=journal] .panel-stroke{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;display:block}
 body[data-section=journal] .v35-framed{position:relative;isolation:isolate;border:0;outline:0;background:transparent;overflow:visible;}
 body[data-section=journal] .v35-framed.category-banner{background:transparent;overflow:visible;}
-body[data-section=journal] .v35-framed.category-banner>img{clip-path:polygon(2px 2px,calc(100% - 2px) 2px,calc(100% - 2px) calc(100% - 18px),2px calc(100% - 2px))}
+/* Bring the lower frames up to the cut. Keep text and controls horizontal. */
+body[data-section=journal] .v35-framed.category-banner + .catalog-layout{
+ margin-top:calc(0px - var(--seam-rise, 0px));
+ column-gap:10px;
+}
 body[data-section=journal] .v35-framed.panel{padding:13px 26px 13px 16px;}
-body[data-section=journal] .v35-framed.catalog-main{padding-left:41px;padding-top:9px;}
+body[data-section=journal] .side > .v35-framed.panel:first-child{padding-top:calc(13px + var(--seam-rise, 0px))}
+body[data-section=journal] .v35-framed.catalog-main{padding-left:41px;padding-top:calc(3px + var(--index-rise, 0px))}
 body[data-section=journal] .v35-framed.catalog-main .catalog-inner{padding:12px 18px 15px 7px;}
 body[data-section=journal] .v35-framed.catalog-main::after{opacity:.5;right:3px;top:3px}
 body[data-section=journal] .v35-framed.side-art-frame{position:relative;overflow:visible;min-height:190px;display:block}
