@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文章标题</title>
+  <meta name="blog:type" content="随笔">
+  <!-- description、blog:tags、blog:cover 可选。首次对齐时自动登记 blog:slug 和 blog:published。 -->
+  <style>
+    body { max-width: 720px; margin: 3rem auto; padding: 0 20px; background: #faf9f6; color: #222;
+           font: 18px/1.9 "Songti SC", SimSun, serif; overflow-wrap: anywhere; }
+    nav, #dates { font: 14px/1.8 system-ui, sans-serif; color: #555; }
+    a { color: inherit; }
+    h1 { font-size: 1.8em; line-height: 1.4; }
+    img, video { max-width: 100%; height: auto; }
+    @media (max-width: 600px) { body { margin: 28px auto; font-size: 17px; } }
+  </style>
+</head>
+<body>
+  <nav aria-label="博客导航"><a href="/">4444hao</a> / <a href="/journal/">走心旁白</a></nav>
+  <main>
+    <article>
+      <header>
+        <h1>文章标题</h1>
+        <div id="dates"></div>
+      </header>
+      <p>在这里写正文。</p>
+    </article>
+  </main>
+  <script>
+    const dates = document.getElementById('dates');
+    const format = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
+    for (const [field, label] of [['published', '发布'], ['updated', '更新']]) {
+      const value = document.head.querySelector('meta[name="blog:' + field + '"]')?.content;
+      if (!value) continue;
+      const local = /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(value);
+      const date = new Date(local ? value + '+08:00' : value);
+      if (Number.isNaN(date.getTime())) continue;
+      const time = document.createElement('time');
+      time.dateTime = value;
+      time.textContent = format.format(date);
+      if (dates.childNodes.length) dates.append(' · ');
+      dates.append(label + ' ', time);
+    }
+  </script>
+</body>
+</html>

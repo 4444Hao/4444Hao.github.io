@@ -33,38 +33,104 @@ def stamp(s):
 
 def date_label(s):return stamp(s).astimezone(TZ).strftime('%Y-%m-%d') if s else ''
 
-def git_date(p,first=False):
+def git_date(path):
+    """Only use an actual addition in the site's history, never an mtime."""
+    if not (ROOT / '.git').exists():
+        return ''
+    def git(*args):
+        return subprocess.check_output(
+            ['git', '--no-optional-locks', '--literal-pathspecs', *args],
+            cwd=ROOT, stderr=subprocess.DEVNULL, text=True, encoding='utf-8'
+        ).strip()
     try:
-        args=['git','log','--format=%aI']+(['--follow','--diff-filter=A'] if first else ['-1'])+['--',str(p.relative_to(ROOT))]
-        lines=subprocess.check_output(args,cwd=ROOT,stderr=subprocess.DEVNULL,text=True).splitlines()
-        return lines[-1 if first else 0] if lines else ''
-    except (OSError,subprocess.CalledProcessError):return ''
+        if git('rev-parse', '--is-shallow-repository') == 'true':
+            return None
+        lines = git('log', '--follow', '--diff-filter=A', '--format=%aI',
+                    '--', path.relative_to(ROOT).as_posix()).splitlines()
+        return lines[-1] if lines else ''
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def read_date(meta, field, path, *, strict):
+    value = meta.get(field, '').strip()
+    if value:
+        try:
+            stamp(value).astimezone(TZ)
+        except (ValueError, OverflowError) as exc:
+            message = f'{path.relative_to(ROOT)} 的 {field} 日期无效: {value!r}'
+            if strict:
+                raise ValueError(message) from exc
+            print(f'Warning: {message}')
+            return ''
+    return value
+
+
+def publication_order(entry):
+    published = stamp(entry['published'])
+    return (published is None, -published.timestamp() if published else 0,
+            entry['order'], entry['slug'])
 
 class Scan(HTMLParser):
-    def __init__(self,raw):
-        super().__init__();self.meta={};self.title=[];self.text=[];self.resources=[];self.in_title=False;self.in_body=False;self.skip=0;self.feed(raw);self.close()
+    # Never treat an SVG tooltip, a template or a script literal as document metadata.
+    excluded = {'script', 'style', 'template', 'svg', 'math', 'noscript'}
+
+    def __init__(self, raw):
+        super().__init__()
+        self.meta = {}
+        self.locations = {}
+        self.title = []
+        self.text = []
+        self.prose = []
+        self.in_chrome = 0
+        self.resources = []
+        self.in_title = self.in_body = False
+        self.head_start = None
+        self.head_end = None
+        self.skip = 0
+        self.feed(raw)
+        self.close()
+
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
-        if tag=='title':self.in_title=True
-        if tag=='body':self.in_body=True
-        if tag in ('script','style','template'):self.skip+=1
-        if tag=='meta' and a.get('name') and a.get('content') is not None:self.meta[a['name'].lower()]=a['content']
+        if not self.skip and not self.in_body and self.head_end is None:
+            if tag == 'head':
+                self.head_start = self.getpos()
+            if tag == 'title' and not self.title:
+                self.in_title = True
+            if tag == 'meta' and a.get('name') and a.get('content') is not None:
+                name = a['name'].strip().lower()
+                self.meta[name] = a['content']
+                self.locations.setdefault(name, []).append((self.getpos(), self.get_starttag_text()))
+        if tag == 'body' and not self.skip:
+            self.in_body = True
+        if tag in ('nav', 'header', 'footer', 'h1'):
+            self.in_chrome += 1
+        if tag in self.excluded:
+            self.skip += 1
         if tag in ('img','script','iframe','audio','video','source','track','embed','input') and a.get('src'):self.resources.append(a['src'])
         if tag=='video' and a.get('poster'):self.resources.append(a['poster'])
         if tag=='link' and set(a.get('rel','').lower().split())&{'stylesheet','icon','preload','modulepreload','manifest'} and a.get('href'):self.resources.append(a['href'])
         if tag=='object' and a.get('data'):self.resources.append(a['data'])
     def handle_endtag(self,tag):
+        if tag == 'head' and self.head_start is not None and not self.skip and not self.in_body and self.head_end is None:
+            self.head_end = self.getpos()
         if tag=='title':self.in_title=False
-        if tag=='body':self.in_body=False
-        if tag in ('script','style','template'):self.skip=max(0,self.skip-1)
+        if tag=='body' and not self.skip:self.in_body=False
+        if tag in ('nav', 'header', 'footer', 'h1'):
+            self.in_chrome = max(0, self.in_chrome - 1)
+        if tag in self.excluded:self.skip=max(0,self.skip-1)
     def handle_data(self,data):
         if self.in_title:self.title.append(data)
-        if self.in_body and not self.skip:self.text.append(data)
+        if self.in_body and not self.skip:
+            self.text.append(data)
+            if not self.in_chrome:
+                self.prose.append(data)
 
 def valid_slug(slug):
     return bool(slug and slug not in ('.','..') and not slug.startswith('.') and not slug.endswith(('.', ' ')) and not any(c in '/\\:?#%<>|*"' or ord(c)<32 for c in slug) and len(slug.encode('utf-8'))<=180 and not re.fullmatch(r'(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?',slug))
 
-def discover():
+def discover(*, aligning=False):
     entries=[]; seen=set()
     old=ROOT/'content/notes'
     if old.exists() and any(not p.name.startswith(('.', '_')) for p in old.iterdir()):raise ValueError('旧 content/notes 仍有内容，请迁移至 content/workshop 后再构建')
@@ -81,10 +147,10 @@ def discover():
                     if sub.is_symlink():raise ValueError(f'不允许符号链接: {sub}')
             elif item.suffix.lower()=='.html':p=item
             else:raise ValueError(f'分类目录只接受 HTML 或网页包: {item}')
-            raw=p.read_text(encoding='utf-8-sig'); scan=Scan(raw); m=scan.meta
+            raw=p.read_bytes(); scan=Scan(raw.decode('utf-8-sig')); m=scan.meta
             if m.get('blog:status','published').lower()=='draft':continue
             if m.get('blog:status','published').lower()!='published':raise ValueError(f'未知 blog:status: {p}')
-            slug=m.get('blog:slug') or (item.name if item.is_dir() else p.stem)
+            slug=m.get('blog:slug','').strip() or (item.name if item.is_dir() else p.stem)
             if not valid_slug(slug):raise ValueError(f'不合法的 slug: {slug!r}')
             key=slug.casefold()
             if key in seen:raise ValueError(f'重复 slug（全站唯一）: {slug}')
@@ -95,17 +161,49 @@ def discover():
             tags=json.loads(m['blog:tags-json']) if 'blog:tags-json' in m else re.split('[,，]',m.get('blog:tags',''))
             if not isinstance(tags,list) or any(not isinstance(t,str) for t in tags):raise ValueError(f'标签格式错误: {p}')
             tags=list(dict.fromkeys(t.strip().lstrip('#') for t in tags if t.strip().lstrip('#')))
-            # Legacy unknown original writing date stays unknown. New content uses Git only if available.
-            date=m.get('blog:date') or ('' if legacy else git_date(p,True))
-            updated=m.get('blog:updated') or ('' if legacy else git_date(p)) or date
-            for d in (date,updated):
-                if d:stamp(d)
-            title=' '.join(''.join(scan.title).split()) or slug
+            # On migrated essays blog:date means "written on", not publication.
+            strict = aligning and not legacy
+            old_date = read_date(m, 'blog:date', p, strict=strict)
+            published = read_date(m, 'blog:published', p, strict=strict)
+            updated = read_date(m, 'blog:updated', p, strict=strict)
+            if not legacy and not m.get('blog:published', '').strip():
+                if m.get('blog:date', '').strip():
+                    published = old_date
+                else:
+                    published = git_date(p)
+                    if published is None and aligning:
+                        raise ValueError(f'{p}: 无法核实 Git 首次加入时间，请检查完整历史或指定 blog:published')
+                    published = published or ''
+            if not published and not legacy and not aligning:
+                print(f'Warning: {p.relative_to(ROOT)} 缺少有效发布日期，排在末尾。请运行 scripts/align.py 或填写 blog:published')
+            date = old_date if legacy else published
+            title = ' '.join(''.join(scan.title).split())
+            if not title:
+                print(f'Warning: {p.relative_to(ROOT)} 缺少文档标题 <title>，暂用 {slug}')
+                title = slug
+            content_type = m.get('blog:type', '').strip()
+            if not content_type and not legacy and category == 'journal':
+                content_type = '随笔'
             text=' '.join(' '.join(scan.text).split())
             summary=(m.get('description') or '').strip()
-            if not summary and category=='journal':summary=text[:120]+('…' if len(text)>120 else '')
-            entries.append(dict(slug=slug,title=title,category=category,summary=summary,tags=tags,date=date,updated=updated,route=route,legacy=legacy,legacy_type=m.get('blog:legacy-type',''),provenance=m.get('blog:provenance',''),source_note=m.get('blog:source-note',''),order=int(m.get('blog:order',1000000)),source=p,item=item,raw=raw,resources=scan.resources,search=text[:12000],cover_meta=m.get('blog:cover',''),content_type=m.get('blog:type','')))
-    entries.sort(key=lambda n:(-(stamp(n['updated']).timestamp() if n['updated'] else 0),n['order'],n['slug']))
+            if not summary and category=='journal':
+                prose = ' '.join(' '.join(scan.prose).split())
+                summary = prose[:120] + ('…' if len(prose) > 120 else '')
+            entries.append(dict(
+                slug=slug, title=title, category=category, summary=summary, tags=tags,
+                date=date, published=published, updated=updated, route=route, legacy=legacy,
+                legacy_type=m.get('blog:legacy-type',''), content_type=content_type,
+                provenance=m.get('blog:provenance',''), source_note=m.get('blog:source-note',''),
+                order=int(m.get('blog:order',1000000)), source=p, item=item,
+                resources=scan.resources, search=text[:12000],
+                cover_meta=m.get('blog:cover','')
+            ))
+            if aligning and not legacy:
+                entries[-1].update(raw=raw, scan=scan)
+    unknown = sum(n['legacy'] and not n['published'] for n in entries)
+    if unknown and not aligning:
+        print(f'提示: {unknown} 篇历史稿缺少首发日期，按原顺序置后，保留写作与更新记录。')
+    entries.sort(key=publication_order)
     return entries
 
 def page(title,body,path,current='',description=''):
@@ -170,7 +268,12 @@ def choose_cover(out,n):
     return url,'',kind
 
 def record(n,heading='h2',base='/all/'):
-    date=date_label(n['updated']); category=CATS[n['category']]['title']; tags=n['tags']
+    date=date_label(n['published']); category=CATS[n['category']]['title']; tags=n['tags']
+    if not date and n['legacy']:
+        if n['date']:
+            date = '写于 ' + date_label(n['date'])
+        elif n['updated']:
+            date = '更新 ' + date_label(n['updated'])
     taglinks=''.join(f'<a href="{E(base)}?tag={quote(t,safe="")}#records">#{E(t)}</a>' for t in tags)
     search=' '.join([n['title'],n['summary'],category,n['legacy_type'],n['content_type'],*tags,n['search']])
     cover=n.get('cover',''); anim=n.get('cover_animation','')
@@ -224,7 +327,7 @@ def rss(entries):
         i=ET.SubElement(c,'item');
         for k,v in [('title',n['title']),('link',ORIGIN+n['route']),('guid',DEFAULT+n['route']),('description',n['summary'])]:ET.SubElement(i,k).text=v
         if ORIGIN!=DEFAULT:i.find('guid').set('isPermaLink','false')
-        if n['updated']:ET.SubElement(i,'pubDate').text=format_datetime(stamp(n['updated']))
+        if n['published']:ET.SubElement(i,'pubDate').text=format_datetime(stamp(n['published']))
         for t in [CATS[n['category']]['title'],*n['tags']]:ET.SubElement(i,'category').text=t
     ET.indent(r);return ET.tostring(r,encoding='unicode',xml_declaration=True)
 
@@ -260,7 +363,8 @@ def build():
             n['cover'],n['cover_animation'],n['cover_source']=choose_cover(out,n)
         for k,c in CATS.items():
             group=[n for n in entries if n['category']==k];href='/'+c['path']+'/'
-            legacy_nav='<nav class="legacy-types" aria-label="历史文章类型">'+''.join(f'<a href="/{v}/"><span>{E(t)}</span><span>{sum(n["legacy_type"]==t for n in group)}</span></a>' for t,v in LEGACY.items())+'</nav>' if k=='journal' else ''
+            types = Counter(n['legacy_type'] or n['content_type'] for n in group)
+            legacy_nav='<nav class="legacy-types" aria-label="文章类型">'+''.join(f'<a href="/{v}/"><span>{E(t)}</span><span>{types[t]}</span></a>' for t,v in LEGACY.items())+'</nav>' if k=='journal' else ''
             write(out,href+'index.html',page(c['title'],catalog(group,c['title'],c['description'],legacy_nav,k,entries,href),href,k));paths.append(href)
         home=HOME.substitute(canonical=E(ORIGIN+'/'),**{k:E(v) for k,v in SITE['home'].items()})
         write(out,'index.html',home)
@@ -271,12 +375,12 @@ def build():
         write(out,'about/index.html',page('关于','<section class="about panel"><h1 class="page-title">4444hao</h1><p>走心旁白 · 数字工坊</p><p><a href="/feed.xml">RSS</a> · <a href="https://github.com/4444Hao">GitHub</a></p></section>','/about/','about'))
         write(out,'404.html',page('未找到','<section class="page-head"><h1>页面未找到</h1><p><a href="/">返回首页</a> · <a href="/all/">浏览归档</a></p></section>','/404.html'))
         for typ,p in LEGACY.items():
-            group=[n for n in journal_entries if n['legacy_type']==typ]; href='/'+p+'/'
+            group=[n for n in journal_entries if (n['legacy_type'] or n['content_type'])==typ]; href='/'+p+'/'
             write(out,href+'index.html',page(typ,catalog(group,typ,'','', 'journal',entries,href),href,'journal'));paths.append(href)
             for i in range(2,max(2,(len(group)+9)//10)+1):redirect(out,f'{href}page/{i}/',href+'#records')
         for i in range(2,max(6,(len(entries)+9)//10)+1):
             redirect(out,f'/all/page/{i}/','/all/#records');redirect(out,f'/page/{i}/','/all/#records')
-        public=[{k:v for k,v in n.items() if k not in ('source','item','raw','resources','search','order','cover_meta')} for n in entries]
+        public=[{k:v for k,v in n.items() if k not in ('source','item','resources','search','order','cover_meta')} for n in entries]
         write(out,'index.json',json.dumps(public,ensure_ascii=False,indent=2)+'\n');write(out,'feed.xml',rss(entries))
         s=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
         for p in paths:ET.SubElement(ET.SubElement(s,'url'),'loc').text=ORIGIN+p
