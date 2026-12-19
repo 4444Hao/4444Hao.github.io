@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>学习中的二八定律</title>
+<meta name="description" content="把二八定律转化为可执行的学习工作流：确定项目、抓住主干、先跑通、暴露短板，再按需补齐。">
+<meta name="author" content="4444hao">
+<meta name="blog:type" content="专题整理"><meta name="blog:tags" content="学习,行动">
+<meta name="blog:legacy" content="true">
+<meta name="blog:legacy-type" content="专题整理">
+<meta name="blog:order" content="54">
+<meta name="blog:slug" content="note-3bb820cc2c7a">
+<meta name="blog:updated" content="2026-10-03">
+<style>
+:root{--bg:#f0eee7;--paper:#faf9f4;--ink:#242620;--muted:#77796f;--line:#d8d6cb;--accent:#b95037;--green:#59715d;--soft:#e6e4da;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC",serif;--sans:Inter,"PingFang SC","Microsoft YaHei",sans-serif;--mono:ui-monospace,Consolas,monospace}
+:root[data-theme=dark]{--bg:#181b19;--paper:#222723;--ink:#eeeae0;--muted:#a5aa9f;--line:#3b433d;--accent:#e18b6e;--green:#9bb59e;--soft:#2d342f}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.progress{height:3px;background:var(--accent);position:fixed;z-index:20;top:0;left:0;width:0}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 max(22px,calc((100vw - 1280px)/2));font:11px var(--mono);letter-spacing:.14em}
+header a{text-decoration:none}header button{background:none;border:1px solid var(--line);color:var(--ink);padding:7px 11px;cursor:pointer}
+main{max-width:1280px;margin:auto;padding:0 28px}
+.hero{min-height:540px;display:grid;grid-template-columns:1.1fr .9fr;gap:6vw;align-items:center;padding:85px 0;border-bottom:1px solid var(--line)}
+.kicker,.eyebrow{font:11px var(--mono);letter-spacing:.17em;color:var(--accent)}
+h1{font:600 clamp(48px,7vw,88px)/1.08 var(--serif);letter-spacing:-.06em;margin:22px 0}
+.lead{font:19px/1.9 var(--serif);color:var(--muted);max-width:630px}
+.meta{font:11px var(--mono);color:var(--muted);margin-top:28px}
+.ratio{background:var(--paper);border:1px solid var(--line);padding:30px;position:relative}
+.ratio:after{content:"PARETO LENS / 80:20";position:absolute;right:20px;top:17px;color:var(--muted);font:10px var(--mono)}
+.ratio-title{margin:30px 0 24px;color:var(--muted);font:12px var(--mono)}
+.bar{height:100px;display:grid;grid-template-columns:1fr 4fr;gap:5px}
+.bar div{display:flex;flex-direction:column;justify-content:end;padding:12px;font:12px var(--mono)}
+.bar div:first-child{background:var(--accent);color:white}.bar div:last-child{background:var(--soft)}
+.bar b{font:32px var(--serif)}.ratio-foot{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font:12px/1.8 var(--serif);color:var(--muted)}
+section.block{padding:75px 0;border-bottom:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:30px}
+h2{font:600 clamp(30px,4vw,46px)/1.3 var(--serif);margin:9px 0;letter-spacing:-.04em}
+.section-head>p{max-width:420px;color:var(--muted);font:14px/1.9 var(--serif);margin:0}
+.principles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.principle{background:var(--paper);border:1px solid var(--line);padding:19px;min-height:215px;transition:.2s}
+.principle:hover{transform:translateY(-4px);border-color:var(--accent)}
+.principle>span{font:11px var(--mono);color:var(--accent)}
+.principle h3{font:600 18px/1.5 var(--serif);margin:25px 0 10px}
+.principle p{font:13px/1.8 var(--serif);margin:0 0 14px}
+.principle small{display:block;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:11px;line-height:1.7}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:28px}
+.step{background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:14px 10px;min-height:105px;text-align:left;cursor:pointer}
+.step.active,.step:hover{background:var(--accent);color:white;border-color:var(--accent)}
+.step b{display:block;font:10px var(--mono);opacity:.7;margin-bottom:16px}.step span{font:14px/1.5 var(--serif)}
+.flow-output{background:var(--paper);border-left:3px solid var(--accent);padding:18px 22px;margin-top:9px;font:14px/1.9 var(--serif);min-height:70px}
+.tabs{display:flex;background:var(--paper);border:1px solid var(--line);border-bottom:0}
+.tab{flex:1;padding:18px;border:0;border-right:1px solid var(--line);background:none;color:var(--muted);text-align:left;cursor:pointer}
+.tab[aria-selected=true]{background:var(--soft);color:var(--accent)}
+.tab b{display:block;font:10px var(--mono);margin-bottom:8px}.tab span{font:15px var(--serif)}
+.domain-panel{background:var(--paper);border:1px solid var(--line);padding:28px 34px}.domain-panel[hidden]{display:none}
+.domain-intro{margin-bottom:20px}.domain-intro span{font:10px var(--mono);color:var(--accent)}.domain-intro h3{font:26px var(--serif);margin:8px 0}.domain-intro p{font:13px var(--serif);color:var(--muted)}
+.skill{display:grid;grid-template-columns:190px 1fr;gap:20px;border-top:1px solid var(--line);padding:20px 0}.skill small{display:block;color:var(--green);font:10px var(--mono);margin-bottom:8px}.skill.later small{color:var(--muted)}.skill b{font:15px var(--serif)}.skill p{font:13px/1.9 var(--serif);color:var(--muted);margin:0}
+.boundaries{display:grid;grid-template-columns:1fr 1fr;gap:12px}.boundary{background:var(--paper);padding:24px;border:1px solid var(--line);border-top:3px solid var(--green)}.boundary:last-child{border-top-color:var(--accent)}.boundary h3{font:20px var(--serif);margin:0 0 12px}.boundary p{font:14px/1.9 var(--serif);color:var(--muted);margin:0}
+.selfcheck{margin-top:20px;background:var(--ink);color:var(--bg);padding:30px;display:grid;grid-template-columns:.8fr 1.2fr;gap:25px}
+.selfcheck h3{font:25px var(--serif);margin:8px 0}.selfcheck p{font:13px/1.8 var(--serif);color:var(--muted)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices button{background:none;border:1px solid #777;color:var(--bg);padding:13px;text-align:left;font-size:12px;cursor:pointer}.choices button.selected,.choices button:hover{border-color:#e18b6e;background:#ffffff14}
+.result{grid-column:1/-1;border-top:1px solid #666;padding-top:15px;color:#e8ad96;font:14px/1.8 var(--serif);min-height:45px}
+.deep{border-top:1px solid var(--line)}.deep:last-child{border-bottom:1px solid var(--line)}
+.deep summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:45px 1fr 25px;gap:12px;align-items:center;padding:22px 0;font:18px var(--serif)}.deep summary::-webkit-details-marker{display:none}.deep summary span{font:11px var(--mono);color:var(--accent)}.deep summary b{font:20px var(--sans);color:var(--muted)}.deep[open] summary b{transform:rotate(45deg)}
+.deep-body{padding:0 40px 24px 57px;font:15px/2 var(--serif);color:var(--muted)}.deep-body p{margin:0 0 13px}.deep-body blockquote{border-left:2px solid var(--accent);padding:10px 18px;background:var(--soft);color:var(--ink)}
+.final{text-align:center;padding:85px 0}.final blockquote{font:clamp(24px,3.6vw,39px)/1.7 var(--serif);margin:0 auto 20px}.final p{color:var(--muted);font:14px/1.9 var(--serif)}.final strong{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding:22px 0;display:flex;justify-content:space-between;font:10px var(--mono);color:var(--muted);letter-spacing:.12em}
+@media(max-width:950px){.principles{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(4,1fr)}.hero{grid-template-columns:1fr .8fr}}
+@media(max-width:680px){main{padding:0 18px}.hero{grid-template-columns:1fr;padding:60px 0}.section-head{display:block}.section-head>p{margin-top:12px}.principles{grid-template-columns:1fr 1fr}.flow{grid-template-columns:repeat(2,1fr)}.skill{grid-template-columns:1fr;gap:8px}.boundaries,.selfcheck{grid-template-columns:1fr}.result{grid-column:auto}.choices{grid-template-columns:1fr}.domain-panel{padding:22px 18px}header{padding:0 18px}}
+@media(max-width:420px){.principles{grid-template-columns:1fr}.principle{min-height:0}.bar{height:76px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* V2 interactive systems */
+.map-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:stretch}
+.map-visual{position:relative;min-height:360px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.map-lines{position:absolute;inset:0;width:100%;height:100%;color:var(--muted)}
+.map-node{position:absolute;z-index:2;min-width:116px;padding:12px 15px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:14px var(--serif);cursor:pointer;transition:.2s}
+.map-node small{display:block;font:10px var(--mono);color:var(--accent);margin-bottom:5px}
+.map-node:hover,.map-node.active{background:var(--accent);color:white;border-color:var(--accent);transform:translateY(-2px)}
+.map-node.active small,.map-node:hover small{color:white}
+.node-1{left:4%;top:12%}.node-2{left:39%;top:12%}.node-3{right:4%;top:12%}
+.node-4{right:4%;bottom:12%}.node-5{left:39%;bottom:12%}.node-6{left:4%;bottom:12%}
+.map-explain{padding:28px;background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.map-explain h3{font:28px var(--serif);margin:14px 0}.map-explain p{font:14px/2 var(--serif);color:var(--muted)}
+.map-connection{margin-top:20px;padding:13px 15px;background:var(--soft);border-left:3px solid var(--accent);font:12px/1.8 var(--serif)}
+.case-study{margin-top:28px;padding:28px;background:var(--paper);border:1px solid var(--line)}
+.case-head{display:flex;justify-content:space-between;gap:20px;align-items:end}.case-head h3{font:24px var(--serif);margin:8px 0}.case-head p{max-width:370px;color:var(--muted);font:13px/1.8 var(--serif)}
+.case-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:20px 0}
+.case-step{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:13px;text-align:left;cursor:pointer}
+.case-step b{display:block;color:var(--accent);font:10px var(--mono);margin-bottom:9px}.case-step span{font:14px var(--serif)}
+.case-step.active,.case-step:hover{background:var(--accent);border-color:var(--accent);color:white}.case-step.active b,.case-step:hover b{color:white}
+.case-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.case-detail>div{padding:16px;background:var(--soft);min-height:105px}
+.case-detail small{display:block;color:var(--muted);font:10px var(--mono);margin-bottom:10px}.case-detail strong{font:13px/1.8 var(--serif);font-weight:500}
+.planner{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px;align-items:start}
+.planner-form,.plan-preview{background:var(--paper);border:1px solid var(--line);padding:25px}
+.planner-form{display:grid;gap:15px}.planner-form label{display:grid;gap:7px;font:12px var(--serif);color:var(--muted)}
+.planner-form input,.planner-form textarea{width:100%;resize:vertical;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 12px;font:13px/1.7 var(--sans);border-radius:0}
+.planner-form input:focus,.planner-form textarea:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+.planner-actions{display:flex;flex-wrap:wrap;gap:7px}.planner-actions button{padding:10px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:11px;cursor:pointer}
+.planner-actions button:hover{border-color:var(--accent);color:var(--accent)}.planner-actions .action-primary{background:var(--accent);border-color:var(--accent);color:white}
+.privacy-note{font:10px/1.7 var(--mono);color:var(--muted);margin:0}
+.preview-top{display:flex;justify-content:space-between;gap:10px;padding-bottom:15px;border-bottom:1px solid var(--line);font:10px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.plan-output{min-height:350px;padding-top:20px}.empty-plan{text-align:center;padding:65px 10px;color:var(--muted)}.empty-plan>span{font:34px var(--serif);color:var(--accent)}.empty-plan h3{font:20px var(--serif);color:var(--ink)}
+.generated-plan h3{font:23px var(--serif);margin:0 0 18px}.generated-plan section{padding:13px 0;border-top:1px solid var(--line)}.generated-plan h4{font:12px var(--mono);color:var(--accent);margin:0 0 8px}.generated-plan p{white-space:pre-wrap;font:13px/1.9 var(--serif);margin:0;color:var(--muted)}
+body.mode-compact .deep,body.mode-compact #rules,body.mode-compact #boundary{display:none}
+body.mode-compact .case-study{display:none}
+body.mode-deep .deep{display:block}
+body.mode-deep .deep:not([open]){border-color:var(--accent)}
+body.mode-deep .deep:not([open]) summary{color:var(--accent)}
+@media(max-width:800px){.map-layout,.planner{grid-template-columns:1fr}.map-visual{min-height:330px}.map-node{min-width:100px;padding:10px;font-size:12px}.map-explain{min-height:210px}.case-head{display:block}.case-detail{grid-template-columns:1fr}.case-detail>div{min-height:0}}
+@media(max-width:520px){.map-visual{min-height:430px}.node-1{left:5%;top:7%}.node-2{right:5%;left:auto;top:7%}.node-3{right:5%;top:38%}.node-4{right:5%;bottom:7%}.node-5{left:calc(50% - 58px);bottom:7%}.node-6{left:5%;bottom:7%}.map-lines{transform:rotate(90deg) scale(1.1)}.case-steps{grid-template-columns:repeat(2,1fr)}.case-step:last-child{grid-column:span 2}.planner-form,.plan-preview,.case-study{padding:18px}}
+
+
+/* V3 · Scrollytelling reading experience */
+.story-layout{display:grid;grid-template-columns:minmax(270px, .72fr) minmax(0, 1.55fr);gap:clamp(34px,5vw,76px);align-items:start}
+.story-content{min-width:0}
+.story-rail{position:relative;align-self:stretch;min-width:0}
+.rail-sticky{position:sticky;top:28px;padding:24px 0 30px;min-height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:center}
+.rail-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.rail-count{font:10px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.rail-visual{position:relative;min-height:350px;display:grid;place-items:center;overflow:hidden;background:var(--paper);border:1px solid var(--line);transition:background .35s,border-color .35s}
+.visual-stage{position:absolute;inset:0;padding:25px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;transition:opacity .55s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.rail-visual[data-stage="ratio"] .stage-ratio,.rail-visual[data-stage="principles"] .stage-principles,.rail-visual[data-stage="loop"] .stage-loop,.rail-visual[data-stage="close"] .stage-close{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.stage-label{font:10px var(--mono);letter-spacing:.18em;color:var(--accent);margin-bottom:28px}
+.ratio-visual{display:grid;grid-template-columns:1fr 4fr;gap:7px;height:150px}
+.ratio-visual>div{display:flex;flex-direction:column;justify-content:end;padding:13px;transition:height .5s}
+.ratio-twenty{background:var(--accent);color:white}.ratio-eighty{background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.ratio-visual b{font:clamp(32px,4vw,48px) var(--serif)}.ratio-visual small{font:9px var(--mono);letter-spacing:.12em}
+.visual-stage>p{font:13px/1.8 var(--serif);color:var(--muted);margin:24px 0 0}
+.five-nodes{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:340px;margin:0 auto}
+.pnode{display:grid;place-items:center;min-height:62px;border:1px solid var(--line);background:var(--bg);font:14px var(--serif);position:relative;transition:transform .35s,border-color .35s,background .35s}
+.pnode:before{content:attr(class);display:none}
+.pnode:nth-child(3){grid-column:1/-1;width:58%;justify-self:center}
+.pnode:nth-child(4){grid-column:1}.pnode:nth-child(5){grid-column:2}
+.stage-principles .pnode{animation:nodeAppear .5s both}.stage-principles .pnode:nth-child(2){animation-delay:.07s}.stage-principles .pnode:nth-child(3){animation-delay:.14s}.stage-principles .pnode:nth-child(4){animation-delay:.21s}.stage-principles .pnode:nth-child(5){animation-delay:.28s}
+@keyframes nodeAppear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.loop-svg{width:min(100%,300px);max-height:275px;margin:auto;overflow:visible}
+.loop-path{stroke:var(--accent);stroke-dasharray:520;stroke-dashoffset:520;transition:stroke-dashoffset 1.2s ease .15s}
+.rail-visual[data-stage="loop"] .loop-path{stroke-dashoffset:0}
+.loop-points circle{fill:var(--accent);transform-box:fill-box;transform-origin:center;opacity:.25;transition:opacity .4s,transform .4s}
+.rail-visual[data-stage="loop"] .loop-points circle{opacity:1;transform:scale(1.5)}
+.loop-center{font:18px var(--mono);fill:var(--ink);letter-spacing:.1em}.loop-center-sub{font:8px var(--mono);fill:var(--muted);letter-spacing:.12em}
+.loop-caption{display:flex;justify-content:center;gap:10px;align-items:center;font:10px var(--mono);color:var(--muted);margin-top:-8px}.loop-caption i{font-style:normal;color:var(--accent)}
+.close-orbit{width:190px;height:190px;border:1px solid var(--line);border-radius:50%;margin:0 auto;display:grid;place-items:center;position:relative}
+.close-orbit b{text-align:center;font:22px/1.5 var(--serif);color:var(--accent);z-index:1}
+.orbit{position:absolute;inset:13px;border:1px dashed var(--accent);border-radius:50%;animation:orbitSpin 18s linear infinite}
+.orbit-b{inset:29px;border-color:var(--muted);animation-direction:reverse;animation-duration:25s}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+.rail-progress{height:2px;background:var(--soft);margin-top:18px;overflow:hidden}.rail-progress span{display:block;width:25%;height:100%;background:var(--accent);transition:width .5s}
+.rail-caption{padding:17px 0 10px;border-bottom:1px solid var(--line)}.rail-caption b{font:16px var(--serif)}.rail-caption p{font:12px/1.8 var(--serif);color:var(--muted);margin:7px 0 0;min-height:44px}
+.rail-steps{display:flex;gap:8px;padding-top:15px}.rail-dot{height:4px;flex:1;background:var(--line);transition:background .3s}.rail-dot.active{background:var(--accent)}
+.story-content>.block:first-child{padding-top:75px}
+.story-content .final{padding-bottom:90px}
+.story-content .section-head{align-items:start}
+.story-content .section-head>p{max-width:390px}
+@media(max-width:980px){
+ .story-layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .story-rail{position:sticky;z-index:10;top:0;background:var(--bg);border-bottom:1px solid var(--line)}
+ .rail-sticky{min-height:0;position:relative;top:auto;padding:10px 0;display:grid;grid-template-columns:82px minmax(0,1fr) 90px;gap:12px;align-items:center}
+ .rail-top,.rail-caption,.rail-steps{display:none}
+ .rail-visual{min-height:62px;height:62px;border:0;background:transparent}
+ .visual-stage{padding:4px;justify-content:center}
+ .stage-label,.visual-stage>p{display:none}
+ .ratio-visual{height:40px;gap:3px}.ratio-visual b{font-size:16px}.ratio-visual small{font-size:7px}
+ .five-nodes{display:flex;gap:3px;width:100%;justify-content:center}.pnode{min-height:34px;flex:1;font-size:9px;padding:3px}.pnode:nth-child(3){width:auto;justify-self:auto}
+ .loop-svg{height:58px;width:70px}.loop-caption{display:none}
+ .close-orbit{width:56px;height:56px}.close-orbit b{font-size:9px}.orbit{inset:4px}.orbit-b{inset:10px}
+ .rail-progress{margin:0;height:2px}
+ .story-content>.block:first-child{padding-top:52px}
+}
+@media(max-width:600px){
+ .rail-sticky{grid-template-columns:64px minmax(0,1fr) 58px;gap:8px}
+ .rail-visual{height:52px;min-height:52px}
+ .ratio-visual{height:34px}.ratio-visual b{font-size:13px}.ratio-visual small{font-size:6px}
+ .pnode{font-size:8px;min-height:30px}
+ .loop-svg{height:50px;width:58px}
+ .close-orbit{width:48px;height:48px}.close-orbit b{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .visual-stage,.loop-path,.loop-points circle,.orbit,.pnode{animation:none!important;transition:none!important}
+ .loop-path{stroke-dashoffset:0!important}
+}
+
+</style></head><body>
+<div class="progress" id="progress"></div>
+<header><a href="/">4444HAO / <span style="color:var(--accent)">JOURNAL</span></a><div><a href="/journal/" style="margin-right:16px">走心旁白</a><button id="readingMode" type="button" aria-label="切换阅读模式">阅读：完整</button>
+<button id="theme" type="button" aria-label="切换明暗主题">◐ 明暗</button></div></header>
+<main>
+<section class="hero">
+<div><div class="kicker">FIELD GUIDE TO LEARNING / 01</div><h1>学习中的<br><span style="color:var(--accent)">二八定律</span></h1>
+<p class="lead">不要先把知识装满。先找到一个真实问题，抓住能让事情启动的那部分，然后让实践告诉你，下一步该学什么。</p>
+<div class="meta">专题整理　/　学习 · 行动　/　更新于 2026-10-03</div></div>
+<div class="ratio"><div class="ratio-title">THE PARETO LENS / 学习优先级示意</div><div class="bar"><div><b>20%</b><span>核心主干</span></div><div><b>80%</b><span>细节与拓展</span></div></div><div class="ratio-foot">用 20% 的精力产生 80% 的产出，剩余 80% 的细节在需要时按需补齐。<br><br><b>这是一种优先级视角，不是精确的自然比例。</b></div></div>
+</section>
+<div class="story-layout" id="storyLayout">
+  <aside class="story-rail" aria-label="文章视觉导览">
+    <div class="rail-sticky">
+      <div class="rail-top"><span class="eyebrow">VISUAL COMPANION</span><span class="rail-count" id="railCount">01 / 04</span></div>
+      <div class="rail-visual" id="railVisual" data-stage="ratio">
+        <div class="visual-stage stage-ratio">
+          <div class="stage-label">THE PARETO LENS</div>
+          <div class="ratio-visual"><div class="ratio-twenty"><b>20</b><small>CORE</small></div><div class="ratio-eighty"><b>80</b><small>ON DEMAND</small></div></div>
+          <p>先抓住关键，再按需补齐。</p>
+        </div>
+        <div class="visual-stage stage-principles">
+          <div class="stage-label">FIVE PRINCIPLES</div>
+          <div class="five-nodes">
+            <span class="pnode p1">项目驱动</span><span class="pnode p2">抓住主干</span>
+            <span class="pnode p3">先完成</span><span class="pnode p4">暴露短板</span>
+            <span class="pnode p5">定向补齐</span>
+          </div>
+          <p>五个原则，构成一套行动系统。</p>
+        </div>
+        <div class="visual-stage stage-loop">
+          <div class="stage-label">LEARNING LOOP</div>
+          <svg class="loop-svg" viewBox="0 0 320 300" role="img" aria-label="项目驱动、抓住主干、先完成、暴露短板、定向补齐、验证改进构成的循环">
+            <defs><marker id="loopArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="currentColor" stroke-width="1.2"/></marker></defs>
+            <path class="loop-path" d="M160 42 C235 42 278 87 278 150 C278 216 231 258 160 258 C88 258 42 214 42 150 C42 85 88 42 160 42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 6" marker-end="url(#loopArrow)"/>
+            <g class="loop-points"><circle cx="160" cy="42" r="5"/><circle cx="255" cy="105" r="5"/><circle cx="235" cy="220" r="5"/><circle cx="85" cy="220" r="5"/><circle cx="65" cy="105" r="5"/></g>
+            <text x="160" y="145" text-anchor="middle" class="loop-center">LEARN</text><text x="160" y="165" text-anchor="middle" class="loop-center-sub">BUILD · ITERATE</text>
+          </svg>
+          <div class="loop-caption"><span>实践</span><i>↻</i><span>反馈</span><i>↻</i><span>补齐</span></div>
+          <p>让实践、反馈与学习持续循环。</p>
+        </div>
+        <div class="visual-stage stage-close">
+          <div class="stage-label">THE TAKEAWAY</div>
+          <div class="close-orbit"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><b>行动<br>先于<br>完美</b></div>
+          <p>从知道，到做到；再从做到，走向熟练。</p>
+        </div>
+      </div>
+      <div class="rail-progress"><span id="railProgress"></span></div>
+      <div class="rail-caption"><b id="railTitle">先抓住 20%</b><p id="railDescription">不是精确比例，而是优先级视角：先掌握能让任务启动的部分。</p></div>
+      <div class="rail-steps" aria-label="阅读阶段">
+        <span class="rail-dot active" data-dot="0"></span><span class="rail-dot" data-dot="1"></span><span class="rail-dot" data-dot="2"></span><span class="rail-dot" data-dot="3"></span>
+      </div>
+    </div>
+  </aside>
+  <div class="story-content">
+
+<section class="block" id="framework"><div class="section-head"><div><div class="eyebrow">01 / FRAMEWORK</div><h2>五条理念，组成一套行动系统</h2></div><p>不再把原则当成孤立的格言。它们共同回答：从哪里开始、学什么、何时动手，以及如何避免陷入完美主义。</p></div>
+<div class="principles"><article class="principle"><span>01</span><h3>项目驱动学习</h3><p>围绕实际用途定向学习</p><small>避免漫无目的地学“以后可能用到的”知识。</small></article><article class="principle"><span>02</span><h3>拒绝全盘通读，优先抓主干</h3><p>直奔高频实用内容，不从头到尾啃完教程</p><small>避免把系统通读当成开始行动的前提。</small></article><article class="principle"><span>03</span><h3>先完成，再优化</h3><p>优先跑通功能，再逐步精简调试</p><small>避免边写边改、追求一步到位的低效循环。</small></article><article class="principle"><span>04</span><h3>实战优先，理论后置</h3><p>先上手实操，遇问题再回头补理论</p><small>避免先学完理论再动手。</small></article><article class="principle"><span>05</span><h3>摒弃完美主义</h3><p>够用为先，循序渐进深耕</p><small>避免初学者追求面面俱到。</small></article></div>
+<div class="flow" id="flow">
+<button class="step active" data-step="0"><b>STEP 01</b><span>项目驱动<br>找到问题</span></button><button class="step" data-step="1"><b>STEP 02</b><span>抓住主干<br>筛选核心</span></button><button class="step" data-step="2"><b>STEP 03</b><span>先跑通<br>完成最小任务</span></button><button class="step" data-step="3"><b>STEP 04</b><span>暴露短板<br>记录卡点</span></button><button class="step" data-step="4"><b>STEP 05</b><span>定向补齐<br>解决阻塞</span></button><button class="step" data-step="5"><b>STEP 06</b><span>回到实践<br>验证改进</span></button><button class="step" data-step="6"><b>STEP 07</b><span>循环迭代<br>逐步深入</span></button>
+</div><div class="flow-output" id="flowOutput" aria-live="polite">先确定一个可描述、可验证的任务。项目本身就是过滤器，它帮助你判断哪些知识现在值得学。</div>
+</section>
+
+<section class="block" id="knowledge-map">
+  <div class="section-head">
+    <div><div class="eyebrow">02 / KNOWLEDGE SYSTEM</div><h2>五条原则不是孤岛，而是一条路径</h2></div>
+    <p>点击节点，查看每一步在整个学习系统中的作用。顺序不是僵硬流程，实践中可以反复回到前面的节点。</p>
+  </div>
+  <div class="map-layout">
+    <div class="map-visual" aria-label="学习方法关系图">
+      <svg class="map-lines" viewBox="0 0 600 360" role="img" aria-label="从项目驱动到循环迭代的关系连接图">
+        <defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="currentColor" stroke-width="1.2"/></marker></defs>
+        <path d="M110 70 L300 70 L490 70 L490 180 L300 180 L110 180 L110 290 L300 290 L490 290" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 6" marker-end="url(#arrowhead)" opacity=".55"/>
+        <path d="M490 290 C575 330 575 20 490 70" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 5" marker-end="url(#arrowhead)"/>
+      </svg>
+      <button class="map-node node-1 active" data-node="0"><small>01</small>项目驱动</button>
+      <button class="map-node node-2" data-node="1"><small>02</small>抓住主干</button>
+      <button class="map-node node-3" data-node="2"><small>03</small>先完成</button>
+      <button class="map-node node-4" data-node="3"><small>04</small>暴露短板</button>
+      <button class="map-node node-5" data-node="4"><small>05</small>定向补齐</button>
+      <button class="map-node node-6" data-node="5"><small>06</small>验证改进</button>
+    </div>
+    <aside class="map-explain" aria-live="polite">
+      <span class="eyebrow" id="mapStep">STEP 01</span>
+      <h3 id="mapTitle">项目驱动</h3>
+      <p id="mapText">先确定一个真实、具体、可以验证的任务。项目为学习提供筛选标准，让你知道哪些知识现在值得投入。</p>
+      <div class="map-connection" id="mapConnection">它决定下一步：从目标倒推核心知识。</div>
+    </aside>
+  </div>
+  <div class="case-study">
+    <div class="case-head"><div><div class="eyebrow">FIELD CASE / PYTHON</div><h3>案例：用 Python 自动整理实验数据</h3></div><p>把抽象原则放进一项具体任务，逐步看清“现在学什么”。</p></div>
+    <div class="case-steps">
+      <button class="case-step active" data-case="0"><b>01</b><span>读取文件</span></button>
+      <button class="case-step" data-case="1"><b>02</b><span>提取数据</span></button>
+      <button class="case-step" data-case="2"><b>03</b><span>处理异常</span></button>
+      <button class="case-step" data-case="3"><b>04</b><span>统计结果</span></button>
+      <button class="case-step" data-case="4"><b>05</b><span>输出图表</span></button>
+    </div>
+    <div class="case-detail" aria-live="polite">
+      <div><small>当前任务需要</small><strong id="caseNeed">文件路径、文件读取、基础数据类型</strong></div>
+      <div><small>暂时可以延后</small><strong id="caseLater">复杂面向对象设计、异步并发</strong></div>
+      <div><small>完成验证</small><strong id="caseDone">脚本能够读取目标文件，并确认数据已成功载入。</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="planner">
+  <div class="section-head">
+    <div><div class="eyebrow">03 / PARETO LEARNING PLANNER</div><h2>把方法变成自己的学习计划</h2></div>
+    <p>将当前任务拆成核心知识、延后内容与完成标准。计划只保存在当前浏览器，不会上传到服务器。</p>
+  </div>
+  <div class="planner">
+    <div class="planner-form">
+      <label>我想完成的任务<input id="planGoal" type="text" placeholder="例如：完成一个实验数据自动处理脚本"></label>
+      <label>我目前已经掌握<textarea id="planKnown" rows="3" placeholder="例如：会运行 Python，了解基本变量和循环"></textarea></label>
+      <label>现在最需要掌握的核心知识<textarea id="planCore" rows="4" placeholder="例如：文件读取、数据提取、异常处理"></textarea></label>
+      <label>可以暂时延后的内容<textarea id="planLater" rows="3" placeholder="例如：复杂类设计、多线程、底层源码"></textarea></label>
+      <label>如何验证任务完成<textarea id="planProof" rows="3" placeholder="例如：脚本能批量读取文件并输出正确统计表"></textarea></label>
+      <div class="planner-actions">
+        <button class="action-primary" id="generatePlan" type="button">生成学习计划</button>
+        <button id="savePlan" type="button">保存到本地</button>
+        <button id="exportPlan" type="button">导出 Markdown</button>
+        <button id="clearPlan" type="button">清空</button>
+      </div>
+      <p class="privacy-note" id="plannerStatus" aria-live="polite">本地工具 · 使用浏览器 localStorage 保存，不会发送到网络。</p>
+    </div>
+    <div class="plan-preview">
+      <div class="preview-top"><span>YOUR LEARNING MAP</span><span>LOCAL DRAFT</span></div>
+      <div id="planOutput" class="plan-output">
+        <div class="empty-plan"><span>＋</span><h3>你的学习计划将在这里出现</h3><p>填写左侧内容，点击“生成学习计划”。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="fields"><div class="section-head"><div><div class="eyebrow">02 / FIELD APPLICATION</div><h2>把 20% 放进真实场景</h2></div><p>核心知识不是固定清单。换一个项目，优先级就会变化。切换领域，观察这套方法如何落地。</p></div>
+<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" data-tab="PY"><b>FIELD 01</b><span>Python 编程</span></button><button class="tab" role="tab" aria-selected="false" data-tab="SSH"><b>FIELD 02</b><span>服务器 / SSH</span></button><button class="tab" role="tab" aria-selected="false" data-tab="MD"><b>FIELD 03</b><span>MD + LLM 科研</span></button></div>
+<section class="domain-panel" id="panel-PY"  ><div class="domain-intro"><span>PY / FIELD NOTE</span><h3>Python 编程</h3><p>从写出并运行一个解决实际问题的脚本开始。</p></div><div class="skill core"><div><small>CORE · 先掌握</small><b>优先掌握</b></div><p>基础变量、数据类型、数值转换；输入输出、 if 条件判断； while / for 基础循环结构；基础算术运算；简易报错排查、脚本运行方式</p></div><div class="skill later"><div><small>LATER · 按需补齐</small><b>用时再查</b></div><p>面向对象高阶语法；装饰器、生成器、迭代器；多线程、协程等高阶并发；冷门内置函数、底层源码原理；复杂设计模式</p></div></section><section class="domain-panel" id="panel-SSH" hidden><div class="domain-intro"><span>SSH / FIELD NOTE</span><h3>服务器与 SSH 远程运维</h3><p>先建立远程连接、文件操作和任务运行的基本闭环。</p></div><div class="skill core"><div><small>CORE · 先掌握</small><b>优先掌握</b></div><p>VSCode Remote-SSH 远程连接配置；目录切换、文件查看、文件移动；服务器端运行 Python 脚本；简单进程查看、基础权限操作</p></div><div class="skill later"><div><small>LATER · 按需补齐</small><b>用时再查</b></div><p>集群调度高级命令；服务器环境深度搭建配置；防火墙、端口、运维全套管理；大型集群任务调度原理</p></div></section><section class="domain-panel" id="panel-MD" hidden><div class="domain-intro"><span>MD / FIELD NOTE</span><h3>分子模拟 MD + LLM 科研</h3><p>先跑通模拟任务与结果处理，再逐步深入底层原理。</p></div><div class="skill core"><div><small>CORE · 先掌握</small><b>先跑通</b></div><p>模拟脚本基础调用；结构文件读取、简单数据处理；模拟任务提交、结果导出；基础数据统计、结果整理</p></div><div class="skill later"><div><small>LATER · 按需补齐</small><b>逐步深入</b></div><p>力场原理深度推导；分子模拟底层算法逻辑；高精度体系参数调试；LLM 与分子模拟深度融合开发</p></div></section>
+</section>
+<section class="block" id="boundary"><div class="section-head"><div><div class="eyebrow">03 / BOUNDARY</div><h2>延后，不等于忽略</h2></div><p>二八法则不是让人永远只学 20%，而是把学习时机安排得更合理。</p></div>
+<div class="boundaries"><article class="boundary"><h3>延后学习</h3><p>知道这个领域存在，理解它大致解决什么问题；暂时不深入，等需求出现时再定向学习。索引条目存在，内容暂缺。</p></article><article class="boundary"><h3>忽略不学</h3><p>完全不知道某类工具或方法的存在。遇到问题时，可能只会用笨办法绕过去，也可能意识不到有更优解。</p></article></div>
+<div class="selfcheck"><div><div class="eyebrow">A QUICK SELF-CHECK</div><h3>你现在卡在学习的哪一步？</h3><p>选一个最接近当前状态的描述。不是测评，只是把下一步行动具体化。</p></div><div class="choices">
+<button data-result="先不要急着囤知识。写下你想完成的具体任务，以及一个能验证完成与否的结果。">我还不知道要做什么</button>
+<button data-result="先画出任务最短路径，只挑出让第一版跑起来必需的知识。">我有目标，但不知道学什么</button>
+<button data-result="先做一个最小可运行版本。允许它暂时不优雅，重点是拿到第一次真实反馈。">我学了很多，但还没做出来</button>
+<button data-result="把失败现象、报错和未知概念逐项记录，只围绕当前阻塞点补知识。">我已经动手，但遇到卡点</button></div><div class="result" id="result" aria-live="polite">选择一项，获得一个可以立刻执行的下一步。</div></div>
+</section>
+<section class="block" id="deeper"><div class="section-head"><div><div class="eyebrow">04 / DEEPER THINKING</div><h2>方法背后的五个判断</h2></div><p>这里保留原笔记的深度讨论，并改为可逐项展开的阅读结构。需要时展开，不必一次把所有内容摊在眼前。</p></div>
+<details class="deep" open><summary><span>01</span>5.1 底层逻辑：大脑是索引，不是硬盘<b>＋</b></summary><div class="deep-body"><p>这套方法论表面看是一套"学什么、不学什么"的取舍策略，但往深一层看，它回答了一个更根本的问题：</p><blockquote>
+<p><strong>学习到底是在学"知识"，还是在学"调用知识的能力"？</strong></p>
+</blockquote><p>传统教育模式默认前者——先把知识仓库填满，再考虑如何使用。这种模式下，大脑被当作<strong>硬盘</strong>使用，需要预先存储大量信息以备未来调取。而二八定律的思路恰恰相反：它默认知识是<strong>按需调用的工具</strong>，而非需要预先囤积的存货。</p><p>具体而言：</p><ul>
+<li>你不必记住所有 Python 内置函数的用法，只需知道"存在这个函数、能解决什么问题"</li>
+<li>你不必熟记所有 SSH 命令参数，只需知道"这个场景下该查哪类命令"</li>
+<li>真正要用时，文档、搜索引擎、AI 助手都是即时的外部存储</li>
+</ul><p>这种路径的本质，是把大脑从"硬盘"降级为<strong>索引系统</strong>——只存路径和框架，不存细节内容。这一认知切换，是这套方法论之所以高效的根本原因。</p></div></details><details class="deep" ><summary><span>02</span>5.2 最难执行的一条：「先完成」的心理门槛<b>＋</b></summary><div class="deep-body"><p>"先完成，再优化"是整篇方法论中<strong>执行门槛最高</strong>的一条。它的难度不在技术层面，而在心理层面。</p><p>编程初学者最常见的状态是：写三行代码，回头检查两遍，再琢磨有没有更优雅的写法——十分钟过去，进度几乎为零。这种"边写边优化"的模式，本质上是<strong>用战术上的精益求精掩盖战略上的畏难拖延</strong>。因为"思考怎么写更好"比"真正动手去写"感觉上更安全、更可控。</p><p>真正的"先完成"，要求你容忍一段丑陋的、冗余的、甚至带着硬编码的临时方案先跑起来。这意味着你必须克服一种心理障碍：</p><blockquote>
+<p><strong>接受自己产出的东西"不够好"。</strong></p>
+</blockquote><p>所以这条准则的实际含义是：在初期阶段，将评价标准从"代码是否优雅"暂时切换为"功能是否跑通"。跑通一次，就有了优化的底气与坐标；连跑都没跑通，再优雅的设计也只是纸上谈兵。</p></div></details><details class="deep" ><summary><span>03</span>5.3 适用边界：不是指南针，而是加速器<b>＋</b></summary><div class="deep-body"><p>二八定律学习法有一个隐性的适用前提：</p><blockquote>
+<p><strong>学习者已经拥有一个明确的问题或项目作为驱动锚点。</strong></p>
+</blockquote><p>例如：</p><ul>
+<li>你要用 Python 批量处理分子模拟的输出数据</li>
+<li>你需要在远程服务器上部署并运行一个计算任务</li>
+<li>你需要从模拟轨迹中提取特定统计信息并绘图</li>
+</ul><p>这些具体场景天然构成了"学什么"的过滤器，让你能够自然识别哪些内容属于那 20% 的核心。</p><p>相反，如果一个人的状态是"我不知道要做什么，只是想先学一门技能放着"，这套方法论就很难落地——因为缺少筛选 20% 内容的坐标原点。在这种情况下，反而可能需要先花一段时间"笨拙地全盘通读"，在广泛接触中慢慢找到方向。</p><blockquote>
+<p><strong>二八定律是加速器，不是指南针。</strong></p>
+</blockquote><p>明确这一点，有助于判断何时该启用这套方法论、何时该暂缓使用。</p></div></details><details class="deep" ><summary><span>04</span>5.4 「延后」不等于「忽略」：广度预览策略<b>＋</b></summary><div class="deep-body"><p>笔记中将装饰器、生成器、多线程等归入 Python 的 80% 延后内容，对初学者而言是合理的优先级划分。但需要警惕一个常见误区：</p><blockquote>
+<p>很多人不自觉地把"延后学习"理解为"可以不学"。</p>
+</blockquote><p>这两者有本质区别：</p><div aria-label="文章表格" class="table-scroll" role="region" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">延后学习</th>
+<th scope="col">忽略不学</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>态度</td>
+<td>知道该领域存在，暂时不需深入</td>
+<td>完全不知道或不在意其存在</td>
+</tr>
+<tr>
+<td>遇到相关问题时</td>
+<td>能认出"这个场景需要工具 X"，定向去查</td>
+<td>可能用笨办法绕过去，错过更优解</td>
+</tr>
+<tr>
+<td>知识状态</td>
+<td>索引条目存在，内容暂缺</td>
+<td>索引条目缺失</td>
+</tr>
+</tbody>
+</table>
+</div><p>因此，我建议在实操中保持一种**"广度预览"的习惯**：</p><blockquote>
+<p>即使暂时不深入学习某块内容，至少花 5-10 分钟了解它"是做什么的、解决什么类型的问题"。</p>
+</blockquote><p>这样你的知识索引系统里就多了一个条目，遇到相关场景时才能主动调取，而不是被动错过。</p></div></details><details class="deep" ><summary><span>05</span>5.5 终极定位：一种可迁移的元能力<b>＋</b></summary><div class="deep-body"><p>如果只用一句话来概括这套方法论的本质，我会说：</p><blockquote>
+<p>它教的不是 Python、不是运维、不是分子模拟，而是 <strong>"如何学习"本身</strong>。</p>
+</blockquote><p>它将"学习"从"知识积累"重新定义为"能力构建"，衡量标准不再是"你记住了多少"，而是"你能做到什么"。这种元认知层面的策略意识，比任何具体技能都更稀缺、也更具迁移性。</p><p>无论未来切换到哪个新领域——数据科学、机器学习、高性能计算、或是任何尚不存在的交叉学科——这套框架都可以直接复用：</p><pre><code class="language-text">抓主干 → 先跑通 → 在实践中补细节 → 循环迭代
+</code></pre><p>而你选择将这份方法论整理为 Obsidian 笔记保存下来这件事本身，已经是在践行这套方法论的精髓——<strong>把精力花在构建自己的索引系统上，而非囤积二手资料</strong>。</p></div></details>
+</section>
+<section class="block" id="rules"><div class="section-head"><div><div class="eyebrow">05 / DAILY RULES</div><h2>五条个人行动准则</h2></div><p>每次开启新任务时，可以用它们快速检查自己的学习方式。</p></div>
+<div class="boundaries"><article class="boundary"><h3>01 · 不学全，只学精</h3><p>不学杂，只学用。</p></article><article class="boundary"><h3>02 · 快速产出</h3><p>依靠 20% 核心能力快速产出成果。</p></article><article class="boundary"><h3>03 · 实践暴露短板</h3><p>实践暴露知识短板，再定向补齐内容。</p></article><article class="boundary"><h3>04 · 按阶段成长</h3><p>会用 → 熟练 → 精通。</p></article><article class="boundary"><h3>05 · 把时间留给实操</h3><p>少做无效死记硬背。</p></article></div>
+</section>
+<section class="final" id="final"><div class="eyebrow">THE TAKEAWAY</div><blockquote>不焦虑自己“还不知道什么”，<br>只关心自己“当下需要解决什么”。</blockquote>
+<p>二八定律 （Pareto Principle）指出：世间绝大多数成果，来源于 20% 的核心关键内容 ，剩余 80% 多为衍生、细节与拓展类知识。</p><p><strong>用 20% 的精力产生 80% 的产出，剩余 80% 的细节在需要时按需补齐。</strong></p><p>学习最高效的捷径，从来不是埋头苦学全部知识，而是<strong>精准锁定核心 20% 内容</strong>，快速建立实操生产力。在持续的项目实践与日常使用中，剩余 80% 的拓展知识会潜移默化地被吸收，专业能力也随之稳步提升。</p><p>这套方法论最终指向一种从容的学习状态：</p><blockquote>
+<p><strong>不焦虑自己"还不知道什么"，只关心自己"当下需要解决什么"。</strong></p>
+</blockquote><p>把未知留给实践，把细节交给时间。</p><p><em>—— 完 ——</em></p>
+</section>
+</div>
+</div>
+<footer><span>4444HAO · JOURNAL</span><span>LEARN / BUILD / ITERATE</span><span>END</span></footer>
+</main>
+<script>
+const root=document.documentElement;
+addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;document.getElementById('progress').style.width=(max>0?scrollY/max*100:0)+'%'},{passive:true});
+document.getElementById('theme').addEventListener('click',()=>{const dark=root.getAttribute('data-theme')!=='dark';root.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('journal-theme',dark?'dark':'light')}catch(e){}});
+try{if(localStorage.getItem('journal-theme')==='dark')root.setAttribute('data-theme','dark')}catch(e){}
+const steps=[
+'先确定一个可描述、可验证的任务。项目本身就是过滤器，它帮助你判断哪些知识现在值得学。',
+'从任务倒推最短知识路径。优先选择高频、基础、能直接推动任务前进的内容。',
+'先完成一个最小版本。暂时容忍冗余、硬编码或不够优雅，先获得真实运行结果。',
+'记录具体失败现象：哪里报错、哪里不理解、哪里无法继续。把模糊的“不会”变成可定位的问题。',
+'只围绕当前阻塞点补知识。查阅文档、搜索或借助 AI，解决后回到任务本身。',
+'重新运行并验证。确认补充的知识是否真正改善结果，而不只是增加了阅读量。',
+'将新经验沉淀为可复用的索引，再进入下一轮。能力由“会用”逐步走向“熟练”和“精通”。'
+];
+document.querySelectorAll('.step').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.step').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('flowOutput').textContent=steps[Number(btn.dataset.step)]}));
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t===tab)));document.querySelectorAll('.domain-panel').forEach(p=>p.hidden=p.id!=='panel-'+tab.dataset.tab)}));
+document.querySelectorAll('.choices button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.choices button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');document.getElementById('result').textContent=btn.dataset.result}));
+</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  // Reading modes: full / compact / deep.
+  const modeBtn = $('readingMode');
+  const modes = [
+    {name:'完整', cls:''},
+    {name:'精简', cls:'mode-compact'},
+    {name:'深度', cls:'mode-deep'}
+  ];
+  let modeIndex = 0;
+  if (modeBtn) modeBtn.addEventListener('click', () => {
+    document.body.classList.remove('mode-compact','mode-deep');
+    modeIndex = (modeIndex + 1) % modes.length;
+    if (modes[modeIndex].cls) document.body.classList.add(modes[modeIndex].cls);
+    modeBtn.textContent = '阅读：' + modes[modeIndex].name;
+  });
+
+  const mapInfo = [
+    ['项目驱动','先确定一个真实、具体、可以验证的任务。项目为学习提供筛选标准，让你知道哪些知识现在值得投入。','它决定下一步：从目标倒推核心知识。'],
+    ['抓住主干','从任务倒推最短知识路径。优先选择高频、基础、能直接推动任务前进的内容。','它决定下一步：暂时放下不影响任务启动的细节。'],
+    ['先完成','先让最小版本运行起来。暂时容忍冗余、硬编码或不够优雅，先获得真实反馈。','它决定下一步：让真实运行结果暴露问题。'],
+    ['暴露短板','记录具体失败现象：哪里报错、哪里不理解、哪里无法继续。把模糊的“不会”变成可定位的问题。','它决定下一步：把问题转化为明确的补课目标。'],
+    ['定向补齐','只围绕当前阻塞点补知识。查阅文档、搜索或借助 AI，解决后回到任务本身。','它决定下一步：重新运行，检验补充是否有效。'],
+    ['验证改进','重新运行并验证。确认补充的知识是否真正改善结果，而不只是增加了阅读量。','它带来下一轮：更新自己的知识索引，再次实践。']
+  ];
+  document.querySelectorAll('.map-node').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.map-node').forEach(x => x.classList.toggle('active', x === btn));
+    const [name, text, connection] = mapInfo[Number(btn.dataset.node)];
+    $('mapStep').textContent = 'STEP ' + String(Number(btn.dataset.node)+1).padStart(2,'0');
+    $('mapTitle').textContent = name;
+    $('mapText').textContent = text;
+    $('mapConnection').textContent = connection;
+  }));
+
+  const cases = [
+    ['文件路径、文件读取、基础数据类型','复杂面向对象设计、异步并发','脚本能够读取目标文件，并确认数据已成功载入。'],
+    ['列表、字典、循环、字符串处理','生成器、装饰器、复杂数据结构优化','能够从文件中提取目标字段，并形成结构清晰的数据记录。'],
+    ['条件判断、缺失值识别、基础异常处理','复杂异常体系、日志平台搭建','遇到缺失或格式异常的数据时，程序能够给出可理解的处理结果。'],
+    ['基础统计、求和、平均值、简单分组','高阶数值算法、并行计算优化','输出的统计结果与抽样手工核对一致。'],
+    ['数据导出、基础绘图、文件保存','复杂可视化框架、交互式仪表盘','生成可查看、可复用的结果文件或图表。']
+  ];
+  document.querySelectorAll('.case-step').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.case-step').forEach(x => x.classList.toggle('active', x === btn));
+    const [need, later, done] = cases[Number(btn.dataset.case)];
+    $('caseNeed').textContent = need; $('caseLater').textContent = later; $('caseDone').textContent = done;
+  }));
+
+  const fields = ['planGoal','planKnown','planCore','planLater','planProof'];
+  const labels = ['任务目标','目前基础','核心知识','延后内容','完成标准'];
+  const getValues = () => Object.fromEntries(fields.map(id => [id, $(id).value.trim()]));
+  const renderPlan = () => {
+    const v = getValues();
+    const goal = v.planGoal || '尚未填写任务目标';
+    const sections = fields.slice(1).map((id,i) => `<section><h4>${labels[i+1]}</h4><p>${escapeHtml(v[id] || '待补充')}</p></section>`).join('');
+    $('planOutput').innerHTML = `<div class="generated-plan"><h3>${escapeHtml(goal)}</h3><section><h4>任务目标</h4><p>${escapeHtml(goal)}</p></section>${sections}</div>`;
+    $('plannerStatus').textContent = '计划已生成。可以保存到本地，或导出为 Markdown。';
+  };
+  const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const markdown = () => {
+    const v = getValues();
+    return '# 学习计划：' + (v.planGoal || '未命名任务') + '\n\n' +
+      fields.map((id,i) => '## ' + labels[i] + '\n\n' + (v[id] || '待补充') + '\n').join('\n') +
+      '\n---\n由 4444hao Journal · Pareto Learning Planner 导出\n';
+  };
+  $('generatePlan').addEventListener('click', renderPlan);
+  $('savePlan').addEventListener('click', () => {
+    try { localStorage.setItem('pareto-learning-plan', JSON.stringify(getValues())); $('plannerStatus').textContent='已保存到当前浏览器。'; }
+    catch(e) { $('plannerStatus').textContent='浏览器拒绝本地存储，请检查隐私模式或存储权限。'; }
+  });
+  $('exportPlan').addEventListener('click', () => {
+    const blob = new Blob([markdown()], {type:'text/markdown;charset=utf-8'});
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href=url; a.download='我的二八定律学习计划.md'; a.click(); URL.revokeObjectURL(url);
+    $('plannerStatus').textContent='Markdown 文件已生成。';
+  });
+  $('clearPlan').addEventListener('click', () => {
+    fields.forEach(id => $(id).value='');
+    $('planOutput').innerHTML='<div class="empty-plan"><span>＋</span><h3>你的学习计划将在这里出现</h3><p>填写左侧内容，点击“生成学习计划”。</p></div>';
+    try { localStorage.removeItem('pareto-learning-plan'); } catch(e) {}
+    $('plannerStatus').textContent='已清空当前表单与本地草稿。';
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem('pareto-learning-plan') || 'null');
+    if (saved) { fields.forEach(id => { if (saved[id]) $(id).value=saved[id]; }); renderPlan(); $('plannerStatus').textContent='已恢复当前浏览器中的本地草稿。'; }
+  } catch(e) {}
+})();
+</script>
+
+
+<script>
+(() => {
+  const visual = document.getElementById('railVisual');
+  if (!visual) return;
+  const stages = [
+    {id:'ratio', title:'先抓住 20%', desc:'不是精确比例，而是优先级视角：先掌握能让任务启动的部分。', count:'01 / 04', progress:'25%'},
+    {id:'principles', title:'五条核心原则', desc:'项目驱动、抓住主干、先完成、暴露短板、定向补齐。', count:'02 / 04', progress:'50%'},
+    {id:'loop', title:'让学习形成闭环', desc:'从真实任务出发，经由实践、反馈和定向补齐，进入下一轮迭代。', count:'03 / 04', progress:'75%'},
+    {id:'close', title:'从方法走向行动', desc:'不必一次学完所有知识。先做起来，让下一步由真实问题决定。', count:'04 / 04', progress:'100%'}
+  ];
+  const targets = [
+    {selector:'#framework', stage:0},
+    {selector:'#fields', stage:0},
+    {selector:'#knowledge-map', stage:1},
+    {selector:'#planner', stage:2},
+    {selector:'#boundary', stage:2},
+    {selector:'#deeper', stage:2},
+    {selector:'#rules', stage:2},
+    {selector:'#final', stage:3}
+  ];
+  const dots = [...document.querySelectorAll('.rail-dot')];
+  const setStage = index => {
+    const s = stages[index];
+    visual.dataset.stage = s.id;
+    document.getElementById('railTitle').textContent = s.title;
+    document.getElementById('railDescription').textContent = s.desc;
+    document.getElementById('railCount').textContent = s.count;
+    document.getElementById('railProgress').style.width = s.progress;
+    dots.forEach((d,i)=>d.classList.toggle('active',i===index));
+  };
+  const observed = targets.map(t=>({el:document.querySelector(t.selector),stage:t.stage})).filter(x=>x.el);
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      const visible = entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
+      if (!visible.length) return;
+      const item = observed.find(x=>x.el===visible[0].target);
+      if (item) setStage(item.stage);
+    }, {rootMargin:'-22% 0px -48% 0px',threshold:[0,.1,.25,.5,.75]});
+    observed.forEach(x=>io.observe(x.el));
+  } else {
+    addEventListener('scroll',()=>{
+      let current=0;
+      observed.forEach(x=>{if(x.el.getBoundingClientRect().top<innerHeight*.48)current=x.stage;});
+      setStage(current);
+    },{passive:true});
+  }
+  setStage(0);
+})();
+</script>
+
+</body></html>

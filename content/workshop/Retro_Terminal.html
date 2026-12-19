@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>guest@4444hao: ~</title>
+<style>
+*{box-sizing:border-box}body{--bg:#0c0c0c;--fg:#ccc;--p:#80d878;--a:#80b6ff;--d:#aaa;--l:#fff;margin:0;background:var(--bg);color:var(--fg);font:16px/1.46 Consolas,"Liberation Mono",Menlo,monospace;display:flex;flex-direction:column;height:var(--vh,100dvh);overflow:hidden}
+[hidden]{display:none!important}main{flex:1;overflow:auto;padding:max(10px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left));cursor:text;scrollbar-width:thin}
+#out,form{white-space:pre-wrap;overflow-wrap:anywhere}#out>div{min-height:1.46em}form{display:flex;flex-wrap:wrap;margin:0;color:var(--l)}.user,.hot{color:var(--p)}.path,a{color:var(--a)}.dim{color:var(--d)}.cmd{color:var(--l)}
+input,button{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}input{min-width:6ch;flex:1;outline:none;caret-color:var(--l)}button{cursor:pointer;text-align:left}button:hover,button:focus-visible{text-decoration:underline}#out button{color:var(--a);overflow-wrap:anywhere;max-width:100%}.row,nav{display:flex;gap:0 1.25ch;flex-wrap:wrap}
+nav{justify-content:space-around;padding:5px;gap:0;font-size:15px}nav button{padding:9px 4px}#stage{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column}canvas{width:100%;min-height:0;flex:1}#stage nav{align-items:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.crt:after{content:"";pointer-events:none;position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 2px,#0003 2px 3px)}.crt{text-shadow:0 0 5px currentColor}
+</style>
+  <meta name="blog:slug" content="Retro_Terminal">
+  <meta name="blog:published" content="2026-12-19T21:58:18+08:00">
+</head>
+<body>
+<main id="log"><div id="intro" class="dim">Type '<button data-c="help">help</button>' for available commands.  <a href="/workshop/" aria-label="返回数字工坊">← Workshop</a><br><br></div><div id="out" role="log"></div><form id="shell"><label for="cmd"><span class="user">guest@4444hao</span>:<span id="path" class="path">~</span>$ </label><input id="cmd" aria-label="终端命令" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form></main>
+<nav id="tools" hidden><button>Esc</button><button>Tab</button><button>↑</button><button>↓</button><button>Ctrl+C</button><button>Ctrl+L</button></nav>
+<section id="stage" hidden><canvas id="art"></canvas><nav><span id="artname"></span><button id="pause"></button><button id="next">下一个</button><button id="back">退出</button></nav></section>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), box=$('log'),input=$('cmd'),out=$('out'),mobile=matchMedia('(pointer: coarse), (max-width:720px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function grid(el,size){let w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio||1),g=el.getContext('2d');if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.font='bold '+size+'px monospace';let style=getComputedStyle(document.body),col=['--p','--a','--d','--l'].map(k=>style.getPropertyValue(k));return [Math.ceil(w/(size*.61)),Math.ceil(h/size),(x,y,s,k=0,a=1)=>{g.fillStyle=(scene===0&&ink&&k===0?ink:col[k]);g.globalAlpha=a;g.fillText(s,x*size*.61,(y+1)*size-1)}]}
+function land(t=0){
+ let [W,H,put]=grid($('art'),innerWidth<650?7:9),sin=Math.sin;
+ for(let i=0;i<W;i++){let u=i/W,dx=(u-.775)*W*.61,edge=.8-.19*sin(u*11+.4)-.06*sin(u*42)-.031*sin(u*103)+Math.max(0,.62-u)*1.2;
+ for(let j=0;j<H;j++){let y=j/H,r=Math.hypot(dx,j-H*.405)/(H*.265),n=(sin(i*123+j*73)*342.45%1+1)%1;
+ if(y>edge||y>.97-.16*sin(u*14+1)-.05*sin(u*65)){let wave=sin(32*y+8*u+sin(u*22)*2+t*.2);put(i,j,y-edge<.04?'/':wave>.35?'=':n>.65?'+':'.',y-edge<.04?0:wave>.35?2:3)}
+ else if(r<1&&(y<.39||j%3))put(i,j,'#',1,.99-y*.45);
+ else if(n>.976&&u>.57)put(i,j,n>.998?'+':'.',0,.6+.4*sin(t+i));
+ }}
+}
+const home='/home/4444hao',note='有些界面不需要按钮。\n给人一个输入框、一条闪烁的光标，\n剩下的事情交给好奇心。',about='4444hao / 走心旁白 · 数字工坊\n这里收集文字、实验，还有一些没来得及命名的念头。\n这是一台浏览器里的模拟终端，仅操作内置文件。';
+const films=['matrix','ocean','stars','cube','fire','clock','forest','landscape','glitch'],titles=['字符雨','潮汐','星际穿行','线框立方体','篝火','本地时钟','风中树林','落日山峦','故障信号'];
+const homeDir={'about.txt':about,'memories.txt':'第一次输入命令时，屏幕上只有一条短线在闪。\n它没说该往哪走。它一直在等。','the-next-idea.md':'# 下一件想做的事\n给网页留一道隐藏的门。\n提示 试试 ls -a ~',notes:{'note.txt':note,'pause.md':'把手机放远一点，给窗外留一分钟。\n一分钟后，再决定要不要打开下一条。'},journal:{'readme.txt':'走心旁白 / 关于生活、学习与选择。\n输入 journal 获取在线入口。','path.txt':'人只会选择自己看到的路，但路不止看到的那些。'},workshop:{'readme.txt':'数字工坊 / 那些可以用手拨动的想法。\n输入 workshop 获取在线入口。'},experiments:Object.fromEntries(films.map((f,i)=>[f+'.run',titles[i]])),system:{'themes.cfg':'linux green amber ice light nord dracula hacker dos\n例：theme amber','boot.log':'[ OK ] display\n[ OK ] virtual archive\n[ OK ] tty-4444'},'.attic':{'radio.txt':'信号来自第四层阁楼。\n输入 4444 接收一段隐藏广播。'}};
+const root={home:{'4444hao':homeDir}};
+let cwd=home,historyList=[],pos=0,draft='',started=Date.now(),lastTab='';
+const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+function resolve(s=''){let path=s.replace(/^~(?=\/|$)/,home),parts=path.startsWith('/')?[]:cwd.split('/').filter(Boolean);for(let v of path.split('/')){if(!v||v==='.')continue;if(v==='..')parts.pop();else parts.push(v)}return '/'+parts.join('/')}
+function read(path){return path.split('/').filter(Boolean).reduce((a,b)=>a&&typeof a==='object'&&has(a,b)?a[b]:undefined,root)}
+function label(){return cwd.replace(home,'~')}
+function line(t,cls='line',tag='div',parent=out){let d=document.createElement(tag);d.className=cls;d.textContent=t;parent.append(d);return d}
+function action(parent,s,t=s){let b=line(t,'','button',parent);b.dataset.c=s;return b}
+function row(){return line('','row')}
+function scrollEnd(){box.scrollTop=box.scrollHeight}
+function list(path,rec,all,prefix='',filter=''){let dir=read(path);if(typeof dir!=='object')return line('找不到目录 '+path,'hot');let keys=Object.keys(dir).filter(k=>all||!k.startsWith('.'));keys.forEach((k,i)=>{let child=(path==='/'?'':path)+'/'+k,isDir=typeof dir[k]==='object',end=i===keys.length-1;
+if(!filter||k.toLowerCase().includes(filter)){let l=line(rec&&!filter?prefix+(end?'└─ ':'├─ '):'');action(l,(isDir?'cd ':'open ')+child,(filter?child:k)+(isDir?'/':''));if(k.endsWith('.run'))line(' ▷ '+dir[k],'dim','span',l)}
+if(isDir&&rec)list(child,true,all,prefix+(end?'   ':'│  '),filter)})}
+const choose=a=>a[Math.floor(Math.random()*a.length)];
+
+const palettes={
+linux:'0c0c0c ccc 80d878 80b6ff aaa fff',green:'06140e b3edbb 73ff90 caff91 87b995 e8ffe2',amber:'180f05 ffc674 ffb446 ffe397 d8aa6c fff1d1',ice:'061525 bceafa 7bf1ed 96bcff 96b3c6 fff',light:'fafaf9 303336 14713c 1e50af 555 111',nord:'2e3440 e5e9f0 a3be8c 88c0d0 b6bfd1 eceff4',dracula:'282a36 f8f8f2 50fa7b bd93f9 b9bee0 ffb9dc',hacker:'000 30ed57 00ff41 91ff9a 69c07f bfffcd',dos:'000080 fff ffff55 55ffff ccc fff'};
+let modes=Object.keys(palettes),mode=0,ink='',speed=1,step=2,target=0,tries=0,composing=false;
+function paint(m){mode=modes.indexOf(m);palettes[m].split(' ').forEach((v,i)=>document.body.style.setProperty('--'+['bg','fg','p','a','d','l'][i],'#'+v))}
+const groups={files:'ls cd pwd tree cat open find',system:'help about whoami neofetch date history clear echo theme font crt fullscreen boot reboot exit',art:films.join(' '),games:'guess dice',fun:'explore pet fortune journal workshop github'};
+const cmds=Object.values(groups).join(' ').split(' ').concat('art');
+const docs={ls:'列出目录|ls -a ~',cd:'切换目录，单独输入回到主目录|cd ~/notes',pwd:'显示当前位置',tree:'目录树|tree -a ~',cat:'阅读文件|cat ~/about.txt',open:'打开文件或运行场景|open ~/experiments/ocean.run',find:'按名称搜索|find md',help:'查看命令用法|help matrix',about:'关于这个终端',whoami:'当前身份',neofetch:'系统信息',date:'本地日期与时间',history:'本次会话的命令',clear:'清屏，保留历史',echo:'重复一行文字|echo hello',theme:'列出配色或切换主题|theme amber',font:'字号 14–28 px，手机最小 16|font 18',crt:'切换扫描线和微光',fullscreen:'切换浏览器全屏',boot:'播放模拟启动日志',reboot:'重置本次会话及设置',exit:'结束提示',guess:'猜 1 到 100 的整数，直接输入数字，Esc 结束',dice:'掷一枚六面骰子',pet:'叫醒终端里的小猫',explore:'随机找一个入口',fortune:'抽一句话',journal:'走心旁白 · 在线',workshop:'数字工坊 · 在线',github:'GitHub · 在线',art:'列出字符场景'};
+films.forEach((f,i)=>docs[f]=titles[i]);docs.matrix+='|matrix --speed 2 --density 1.5 --color amber';
+function help(k){
+ function item(c){const p=line('  ');action(p,c);line(' '.repeat(Math.max(1,12-c.length))+docs[c].split('|')[0],'','span',p)}
+ if(!k){line('欢迎来到 4444hao 的私人终端。这里的文件和命令都在浏览器内模拟。');['ls','about','explore','matrix','clear'].forEach(item);
+ line('分类帮助');const p=row();for(let a of [...Object.keys(groups),'all'])action(p,'help '+a);
+ line('输入 help 命令名 查看用法。点击命令可填入，再按回车执行。\nTab 补全 · ↑ ↓ 历史 · Ctrl+L 清屏 · Esc / Ctrl+C 中止','dim')}
+ else if(k==='all'||has(groups,k)){for(let a of k==='all'?Object.keys(groups):[k]){line(a,'hot');groups[a].split(' ').forEach(item)}if(k==='all')item('art');if(k==='art')sceneTips()}
+ else if(has(docs,k)){item(k);if(docs[k].includes('|'))action(row(),docs[k].split('|')[1]);if(k==='theme')line(modes.join(' '));if(k==='matrix')line('速度 0.2–5，密度 0.25–2，颜色可选 '+modes.join(' '));if(films.includes(k))sceneTips()}
+ else line('没有这条帮助。试试 help all')}
+function sceneTips(){line('空格暂停或继续 · → 切换 · Esc 退出','dim')}
+function echoPrompt(raw){let p=line('','cmd');line('guest@4444hao','user','span',p);line(':','','span',p);line(label(),'path','span',p);line('$ '+raw,'','span',p)}
+function clearLog(){out.replaceChildren();$('intro').hidden=true}
+function boot(){cancelBoot();let a=['[ OK ] display','[ OK ] virtual archive','[ OK ] tty-4444','Ready.'];bootTimer=setInterval(()=>{line(a.shift());scrollEnd();if(!a.length)cancelBoot()},250)}
+function cancelBoot(){clearInterval(bootTimer);bootTimer=null}
+function launch(k,args){let rate=1,density=1,color='';
+for(let i=0;i<args.length;i+=2){let v=args[i+1];if(k!=='matrix')return line('不支持该参数');if(args[i]==='--speed'&&+v>=.2&&+v<=5)rate=+v;else if(args[i]==='--density'&&+v>=.25&&+v<=2)density=+v;else if(args[i]==='--color'&&modes.includes(v))color='#'+palettes[v].split(' ')[2];else return help('matrix')}
+speed=rate;step=2/density;ink=color;show(films.indexOf(k))}
+function run(raw){if(bootTimer)cancelBoot();if(!raw.trim()){echoPrompt('');input.value='';scrollEnd();return}
+raw=raw.trim();if(!raw)return;input.value='';lastTab='';historyList.push(raw);if(historyList.length>100)historyList.shift();pos=historyList.length;draft='';
+echoPrompt(raw);let [name,...args]=raw.split(/\s+/),key=name.toLowerCase(),arg=raw.slice(name.length).trim(),path=resolve(arg),v=read(path);
+if(target&&/^\d+$/.test(raw)){if(+raw<1||+raw>100)line('请输入 1 到 100 的整数');else{tries++;if(+raw===target){line('猜中了！用了 '+tries+' 次。');target=0}else line(+raw>target?'大了':'小了')}scrollEnd();return}
+switch(key){
+case 'help':help(arg);break;
+case 'art':help('art');break;
+case 'theme':if(!arg)modes.forEach(m=>action(line(m===modes[mode]?'* ':'  '),'theme '+m,m));else if(modes.includes(arg))paint(arg);else help('theme');break;
+case 'font':if(Number.isInteger(+arg)&&+arg>=(mobile.matches?16:14)&&+arg<=28)document.body.style.fontSize=arg+'px';else help('font');break;
+case 'crt':line(document.body.classList.toggle('crt')?'CRT on':'CRT off');break;
+case 'fullscreen':(async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{line('当前浏览器未允许全屏');scrollEnd()}})();break;
+case 'boot':boot();break;
+case 'reboot':clearLog();$('intro').hidden=false;cwd=home;pos=target=0;historyList=[];started=Date.now();paint('linux');document.body.classList.remove('crt');document.body.style.fontSize='';break;
+case 'guess':target=1+Math.floor(Math.random()*100);tries=0;line(docs.guess);break;
+case 'dice':line('⚀⚁⚂⚃⚄⚅'[Math.floor(Math.random()*6)]);break;
+case 'pet':line(' /\\_/\\\n( '+choose(['•.•','-.-','^.^'])+' )  '+choose(['喵。','我看见阁楼里有光。','再睡五分钟。'])+'\n > ^ <');break;
+case 'clear':clearLog();break;
+case 'ls':case 'tree':{let p=resolve(args.find(s=>s!=='-a')||'');line(p,'dim');list(p,key==='tree',args.includes('-a'));break}
+case 'find':{if(!arg){line('用法  find 关键词');break}let l=out.childElementCount;list(home,true,true,'',arg.toLowerCase());if(l===out.childElementCount)line('未找到匹配的名称');break}
+case 'cd':if(!arg||typeof v==='object'){cwd=arg?path:home;}else line('无法进入 '+arg,'hot');break;
+case 'pwd':line(cwd);break;
+case 'cat':case 'open':if(arg==='note')line(note);else if(!arg)line('请指定文件，例如 cat ~/about.txt');else if(v===undefined)line('文件不存在 '+path,'hot');else if(typeof v==='object')list(path,false,false);else if(path.endsWith('.run'))show(films.indexOf(path.split('/').pop().slice(0,-4)));else line(v);break;
+case 'about':line(about);break;
+case 'whoami':line('guest / 只读访客\n'+cwd);break;
+case 'date':line(new Date().toLocaleString());break;
+case 'journal':case 'workshop':case 'github':{let url=key==='github'?'https://github.com/4444Hao':'https://4444hao.top/'+key+'/';let a=line(url+' ↗','','a');a.href=url;a.rel='noopener noreferrer';a.target='_blank';line('外部链接 · 需要联网','dim');break}
+case 'explore':{let b=action(row(),choose(['cat ~/memories.txt','cat ~/journal/path.txt','cat ~/the-next-idea.md','ls -a ~',...films]));b.textContent='发现线索 → '+b.dataset.c}break;
+case 'neofetch':line('  ▄  ▄  ▄  ▄     guest@4444hao\n  █▄▄█  █▄▄█     HAO/OS v3.0\n     █     █     '+innerWidth+' × '+innerHeight+' px\n\n主题 '+modes[mode]+'   会话 '+Math.floor((Date.now()-started)/1000)+' s   场景 '+films.length);break;
+case 'history':historyList.slice(0,-1).forEach((s,i)=>action(line((i+1)+'  '),s));break;
+case 'echo':line(arg);break;
+case 'fortune':line(choose(['把问题拆小，世界就开始移动。','留白不是空无，是下一次选择的空间。','先运行，再理解。再理解，再重构。','不要只寻找入口，也试着造一扇门。']));break;
+case '4444':line('✦  44.44 MHz  /  信号已接收\n你听到了键盘另一头的海。','hot');action(row(),'ocean','接入潮汐频道');break;
+case 'exit':line('会话留在这里。可关闭页面，或继续探索。');break;
+default:if(films.includes(key))launch(key,args);else{line('未知命令 '+name,'hot');let cand=cmds.find(k=>k.startsWith(key.slice(0,2)))||'help';action(row(),cand,'你想输入 '+cand+' 吗？')}
+}
+$('path').textContent=label();$('path').title=cwd;while(out.childElementCount>650)out.firstElementChild.remove();scrollEnd()}
+function complete(){let raw=input.value,idx=raw.lastIndexOf(' ')+1,head=raw.slice(0,idx),s=raw.slice(idx),opts=cmds;
+if(idx){let base=s.slice(0,s.lastIndexOf('/')+1),dir=read(resolve(base));opts=head==='help '?[...new Set([...cmds,...Object.keys(groups),'all'])]:head==='theme '||head.endsWith('--color ')?modes:typeof dir==='object'?Object.keys(dir).filter(k=>!head.startsWith('cd ')||typeof dir[k]==='object').map(k=>base+k+(typeof dir[k]==='object'?'/':'')):[]}
+opts=opts.filter(k=>k.startsWith(s)&&(!k.startsWith('.')||s.startsWith('.')));if(!opts.length){return}
+let prefix=opts[0];while(!opts.every(k=>k.startsWith(prefix)))prefix=prefix.slice(0,-1);
+if(opts.length===1){input.value=head+prefix+(idx?'':' ');lastTab=''}
+else if(lastTab===raw||mobile.matches){let l=row();opts.forEach(k=>action(l,head+k));scrollEnd();lastTab=''}else{input.value=head+prefix;lastTab=input.value;}}
+function recall(n){if(pos===historyList.length)draft=input.value;pos=Math.max(0,Math.min(historyList.length,pos+n));input.value=historyList[pos]??draft;input.setSelectionRange(input.value.length,input.value.length)}
+let scene=-1,paused=false,t=0,last=0,bootTimer,drift=0;
+function lock(v){for(let el of document.querySelectorAll('header,#log,#tools'))el.inert=v}
+function show(i){if(scene<0)requestAnimationFrame(frame);if(i!==0){speed=1;ink='';step=2}lock(true);scene=i;t=0;paused=reduce;$('stage').hidden=false;$('artname').textContent=titles[i];$('pause').textContent=paused?'继续':'暂停';$('pause').focus();draw()}
+function closeScene(){lock(false);scene=-1;$('stage').hidden=true;if(!mobile.matches)input.focus({preventScroll:true})}
+$('back').onclick=closeScene;$('next').onclick=()=>show((scene+1)%films.length);
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'继续':'暂停'};
+$('art').onpointermove=e=>{drift=e.offsetX/$('art').clientWidth-.5;if(paused)draw()};
+function draw(){
+
+if(scene===7)return land(t);
+let [W,H,put]=grid($('art'),scene===5?Math.min(18,Math.max(6,Math.floor($('art').clientWidth/42))):innerWidth<600?11:14),{sin,cos,floor,abs,round}=Math,cx=W/2,cy=H*.45,S=Math.min(W*.5,H)*.32,u=t+drift*3,hash=x=>{let a=sin(x*74.2)*9832;return a-floor(a)};
+function ray(a,b,c='+',k=0){let n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]))||1;for(let j=0;j<=n;j++)put(round(a[0]+(b[0]-a[0])*j/n),round(a[1]+(b[1]-a[1])*j/n),c,k)}
+
+if(scene===8){for(let y=0;y<H;y++){let f=hash(y+floor(t*6)),d=f>.85?f*15:0;for(let x=0;x<W;x++){let v=sin(x*.09+t)+cos(y*.27+t);if(v>0)put(x+d,y,'4444hao / '[x%10],f>.85?1:0,.24+v*.36)}}}
+if(scene===0){for(let x=0;x<W;x+=step){let y=floor((t*(5+hash(x)*17)+hash(x+8)*H*2)%(H+20));for(let j=0;j<21;j++)put(x,y-j,'01HAOシナモア*:/4'[floor(hash(x*71+y-j)*12)],j?0:1,1-j/21)}}
+if(scene===1){for(let i=0;i<120;i++)put(hash(i)*W,hash(i+1)*cy,'.',2,.6);for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+let r=Math.hypot((x-W*.68)*.61,y-H*.3);if(r<S*.55)put(x,y,'#',1);
+if(y>H*.42){let z=(y-H*.42)/H,f=sin(12/z*.12-t*2+sin(x*.12+u)*.8)+cos(x*.38+z*20+u);put(x,y,' .~-≋=+#'[Math.min(7,floor((f+2)*2))],abs(x-W*.68)<(2+z*20)*hash(y+t*.01)?1:f>.6?0:2)}}}
+if(scene===2)for(let i=0;i<650;i++){let z=1-((hash(i)+t*.18)%1),a=i*2.4,r=hash(i+5)*.14/(z+.018);put(cx+cos(a)*W*r+drift*12,cy+sin(a)*H*r,z>.3?'.':z>.14?'+':'✦',i%7?0:1,1-z*.85)}
+if(scene===3){let p=Array.from({length:8},(_,i)=>{let x=i&1?1:-1,y=i&2?1:-1,z=i&4?1:-1,q=x*cos(u)-z*sin(u),l=x*sin(u)+z*cos(u),m=y*cos(u*.6)-l*sin(u*.6),d=y*sin(u*.6)+l*cos(u*.6),k=S*3/(5+d);return[cx+q*k*1.65,cy+m*k]});p.forEach((a,i)=>{for(let j of [1,2,4])if(!(i&j))ray(a,p[i+j],j===4?':':'#',j===4?2:0)});p.forEach(a=>put(round(a[0]),round(a[1]),'@',1))}
+if(scene===4)for(let y=0;y<H;y++)for(let x=0;x<W;x++){let h=1-y/H,r=(x-cx)/W+.055*sin(12*h-u*2)+.025*sin(41*h-u*5),a=1-h*1.2-abs(r)*2.1+.09*sin(x*.45+h*17-u*4)+hash(x+y*W+floor(t*9))*.15;if(a>0)put(x,y,' .:-=+*#%@'[Math.min(9,floor(a*10))],a>.36?1:0)}
+if(scene===5){let a=clock().split(''),k=Math.max(1,Math.min(floor(W/65),floor(H/10))),d=['755557','262227','717447','717117','557111','747117','747557','711111','757557','757117'];a.forEach((c,i)=>{let rows=c===':'?'020020':d[+c];[...rows].forEach((n,y)=>{for(let x=0;x<3;x++)if(n&(4>>x))for(let j=0;j<k*2;j++)for(let l=0;l<k;l++)put(cx-31*k+(i*4+x)*k*2+j,cy-3*k+y*k+l,'#',c===':'?1:0)})})}
+if(scene===6){function tree(x,y,r,a,n){let b=x+sin(a)*r*1.62,c=y-cos(a)*r;ray([x,y],[b,c],n>2?'|':n?'*':'+',n?0:1);if(n)for(let j of [-1,1])tree(b,c,r*.74,a+j*.47+.09*sin(u*2+n),n-1)}for(let i=0;i<5;i++)tree(W*(i+.5)/5,H*.84,H*(i===2?.19:.09+.05*hash(i)),.07*sin(u+i),5)}
+}
+new ResizeObserver(()=>{if(scene>=0)draw()}).observe($('art'));
+function clock(){return new Date().toTimeString().slice(0,8)}
+function frame(ms){if(scene<0)return;if(ms-last>58){let dt=Math.min(.12,(ms-last)/1000);last=ms;if(scene>=0&&!paused){t+=dt*speed;draw()}}requestAnimationFrame(frame)}
+
+let maxH=innerHeight;function fit(){if(document.activeElement!==input)maxH=innerHeight;let vv=window.visualViewport;document.body.style.setProperty('--vh',(vv?vv.height:innerHeight)+'px');$('tools').hidden=!(mobile.matches&&document.activeElement===input&&(!vv||vv.height<Math.max(maxH,innerHeight)-70));if(document.activeElement===input)scrollEnd()}
+window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
+input.onfocus=fit;input.onblur=()=>$('tools').hidden=true;
+input.oncompositionstart=()=>composing=true;input.oncompositionend=()=>composing=false;
+$('shell').onsubmit=e=>{e.preventDefault();if(!composing)run(input.value)};
+box.onclick=e=>{let b=e.target.closest('button[data-c]');if(b){input.value=b.dataset.c;lastTab='';input.focus();scrollEnd()}else if(!e.target.closest('a')&&!String(window.getSelection()))input.focus()};
+function shortcut(k){switch(k){
+case 'Ctrl+L':clearLog();break;
+case 'Esc':case 'Ctrl+C':if(target||bootTimer||input.value||k==='Ctrl+C')echoPrompt(input.value+'^C');target=0;cancelBoot();input.value='';pos=historyList.length;lastTab='';break;
+case '↑':recall(-1);break;case '↓':recall(1);break;case 'Tab':complete();break;default:return false}scrollEnd();return true}
+$('tools').onpointerdown=e=>e.preventDefault();$('tools').onclick=e=>{if(e.target.tagName==='BUTTON')shortcut(e.target.textContent)};
+document.addEventListener('keydown',e=>{if(e.isComposing||composing||e.keyCode===229)return;
+let k=e.ctrlKey?'Ctrl+'+e.key.toUpperCase():({Escape:'Esc',ArrowUp:'↑',ArrowDown:'↓'}[e.key]||e.key);
+if(scene>=0){if(k==='Esc'||k==='Ctrl+C')closeScene();else if(k===' ')$('pause').click();else if(k==='ArrowRight')$('next').click();else return;e.preventDefault();return}
+if(e.target!==input||e.shiftKey||e.altKey||e.metaKey)return;
+if(k==='Ctrl+C'&&(input.selectionStart!==input.selectionEnd||String(window.getSelection())))return;
+if(shortcut(k))e.preventDefault()});
+fit();if(!mobile.matches)input.focus();
+</script>
+</body>
+</html>
