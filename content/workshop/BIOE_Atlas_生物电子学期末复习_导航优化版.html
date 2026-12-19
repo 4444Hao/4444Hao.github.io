@@ -82,7 +82,50 @@ if(b.id==='labReset'){labValues[labId]=labDefs[labId].inputs.map(i=>i[4]);docume
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.status){state.status[+t.dataset.status]=+t.value;save();return}switch(t.id){case 'levelFilter':level=t.value;render(false);break;case 'statusFilter':statusFilter=t.value;render(false);break;case 'readMode':mode=t.value;render(false);break;case 'qmodule':qmodule=t.value;qPage=1;render(false);break;case 'qtype':qtype=t.value;qPage=1;render(false);break;case 'qfilter':qfilter=t.value;qPage=1;render(false);break;case 'sourceSelect':sourceKey=t.value;srcListPage=1;render(false);break;case 'pageNum':openPage(dlgKey,t.value);break;case 'import':{const file=t.files?.[0];if(!file)return;if(file.size>2000000){toast('进度文件过大');t.value='';return}file.text().then(s=>{const parsed=JSON.parse(s);if(parsed.version!==1||typeof parsed.status!=='object'||parsed.status===null)throw Error('格式错误');state=clean(parsed);document.body.classList.toggle('dark',state.theme==='dark');save();render(false);toast('进度已导入并替换本地记录')}).catch(()=>toast('无法导入：请选择本系统导出的JSON')).finally(()=>t.value='');break}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.labInput!==undefined){const i=+t.dataset.labInput,def=labDefs[labId].inputs[i];if(!def)return;const v=Number(t.value);if(Number.isFinite(v))labValues[labId][i]=Math.min(def[2],Math.max(def[1],v));updateLab()}});
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();searchText=$('search').value.trim();if(searchText){if(view!=='search')searchReturn=view;view='search';render() }else{view=searchReturn;render()}});
-document.body.classList.toggle('dark',state.theme==='dark');save();render();
+document.body.classList.toggle('dark',state.theme==='dark');save();
+// MyReview navigation layer: browser/tablet Back and Forward restore the previous in-page view.
+(function(){
+ const KEY='myreviewNavV1';
+ const pack=()=>({view:(typeof view==='undefined'?null:view),moduleId:(typeof moduleId==='undefined'?null:moduleId),level:(typeof level==='undefined'?null:level),statusFilter:(typeof statusFilter==='undefined'?null:statusFilter),mode:(typeof mode==='undefined'?null:mode),searchText:(typeof searchText==='undefined'?null:searchText),searchReturn:(typeof searchReturn==='undefined'?null:searchReturn),qmodule:(typeof qmodule==='undefined'?null:qmodule),qtype:(typeof qtype==='undefined'?null:qtype),qfilter:(typeof qfilter==='undefined'?null:qfilter),qPage:(typeof qPage==='undefined'?null:qPage),labId:(typeof labId==='undefined'?null:labId),srcName:(typeof srcName==='undefined'?null:srcName),srcPage:(typeof srcPage==='undefined'?null:srcPage)});
+ const push=()=>{
+   try{
+     history.replaceState({...(history.state||{}),[KEY]:{state:pack(),scrollY:window.scrollY}},'',location.href);
+     history.pushState({...(history.state||{}),[KEY]:{state:pack(),scrollY:0}},'',location.href);
+   }catch(e){}
+ };
+ window.__pushAppState=push;
+ try{if(!history.state||!history.state[KEY])history.replaceState({...(history.state||{}),[KEY]:{state:pack(),scrollY:window.scrollY}},'',location.href)}catch(e){}
+ window.addEventListener('popstate',e=>{
+   const snap=e.state&&e.state[KEY];if(!snap||!snap.state)return;const s=snap.state;
+   if(s.view!==null) view=s.view;
+if(s.moduleId!==null) moduleId=s.moduleId;
+if(s.level!==null) level=s.level;
+if(s.statusFilter!==null) statusFilter=s.statusFilter;
+if(s.mode!==null) mode=s.mode;
+if(s.searchText!==null) searchText=s.searchText;
+if(s.searchReturn!==null) searchReturn=s.searchReturn;
+if(s.qmodule!==null) qmodule=s.qmodule;
+if(s.qtype!==null) qtype=s.qtype;
+if(s.qfilter!==null) qfilter=s.qfilter;
+if(s.qPage!==null) qPage=s.qPage;
+if(s.labId!==null) labId=s.labId;
+if(s.srcName!==null) srcName=s.srcName;
+if(s.srcPage!==null) srcPage=s.srcPage;
+   try{render(false)}catch(err){try{render()}catch(_e){}}
+   requestAnimationFrame(()=>window.scrollTo(0,Number(snap.scrollY)||0));
+ });
+ 
+  if(typeof changeView==='function'){
+    const __orig_changeView=changeView;
+    changeView=function(...args){__pushAppState();return __orig_changeView.apply(this,args)};
+  }
+  if(typeof jump==='function'){
+    const __orig_jump=jump;
+    jump=function(...args){__pushAppState();return __orig_jump.apply(this,args)};
+  }
+})();
+
+render();
 })();
 
 </script><details style="margin:24px auto 16px;max-width:1100px;padding:14px 18px;border:1px solid #8a9a9a;border-radius:12px;font:14px/1.7 system-ui,sans-serif;text-align:left;color:inherit;background:transparent" id="myreview-copyright"><summary style="cursor:pointer;font-weight:700">MyReview · 个人复习与版权说明 · 4444hao</summary><p>MyReview 是4444hao自用的课程复习建立的个人学习工作台，不属于学校、老师或任何教学机构的官方资料，也不用于商业销售。</p><p>必要的参考页码仅用于定位来源，原始教学资料请通过合法渠道取得。部分笔记和练习借助 AI 辅助整理，可能存在疏漏，请以正式教材与授课要求为准。</p><p>第三方作品的相关权利归其权利人所有。如果发现本站仍有不适合公开传播的内容、引用不当或署名遗漏，欢迎通过本仓库的 Issues 联系我，我会核查并处理。</p><p>这个说明不是对第三方作品的再授权。</p><p>维护者：4444hao</p></details>
