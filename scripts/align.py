@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
-from build import E, ROOT, TZ, build, discover
+from build import E, ROOT, TZ, Scan, build, discover
 
 
 def offset(text, position):
@@ -22,12 +22,63 @@ def offset(text, position):
     return start + column
 
 
+class Layout(Scan):
+    """Locate omitted document tags without serializing the page."""
+    head_tags = {'base', 'basefont', 'bgsound', 'link', 'meta', 'title', 'style',
+                 'script', 'noscript', 'noframes', 'template'}
+
+    def __init__(self, text):
+        self.first = self.end_head = self.content = self.end_body = self.end_html = None
+        self.body = False
+        super().__init__(text)
+
+    def handle_starttag(self, tag, attrs):
+        if not self.skip and not self.in_title and tag != 'html':
+            self.first = self.first or self.getpos()
+            if self.end_head or tag not in self.head_tags | {'head'}:
+                self.content = self.content or self.getpos()
+            if tag == 'body':
+                self.body = True
+        super().handle_starttag(tag, attrs)
+
+    def handle_data(self, data):
+        if not self.skip and not self.in_title and data.strip():
+            self.content = self.content or self.getpos()
+        super().handle_data(data)
+
+    def handle_endtag(self, tag):
+        if not self.skip and not self.in_title:
+            if tag == 'head':
+                self.end_head = self.getpos()
+            elif tag == 'body':
+                self.end_body = self.getpos()
+            elif tag == 'html':
+                self.end_html = self.getpos()
+        super().handle_endtag(tag)
+
+
 def edit_head(entry, changes):
-    scan = entry['scan']
-    if scan.head_end is None:
-        raise ValueError(f"{entry['source']}: 请补全 <head> 和 </head> 后再对齐")
     raw = entry['raw']
     text = raw.decode('utf-8-sig')
+    layout = Layout(text)
+    # Insert at original source offsets, from right to left. Never rewrite CSS or JS.
+    end = offset(text, layout.end_html) if layout.end_html else len(text)
+    start = offset(text, layout.content or layout.end_body) if layout.content or layout.end_body else end
+    if (not layout.first or layout.skip or layout.in_title or start > end
+            or (layout.end_head and offset(text, layout.end_head) >= start)
+            or (layout.head_start and layout.head_start != layout.first)):
+        raise ValueError(f"{entry['source']}: 无法安全确定 head 和 body 边界，请手动补全")
+    if not layout.end_body:
+        text = text[:end] + '</body>' + text[end:]
+    middle = ('' if layout.end_head else '</head>') + ('' if layout.body else '<body>')
+    text = text[:start] + middle + text[start:]
+    if not layout.head_start:
+        first = offset(text, layout.first)
+        text = text[:first] + '<head>' + text[first:]
+    scan = Scan(text)
+    if (not scan.head_end or scan.title != layout.title or scan.meta != layout.meta
+            or any(pos >= scan.head_end for items in scan.locations.values() for pos, _ in items)):
+        raise ValueError(f"{entry['source']}: 请检查标题与元数据是否在 head 内")
     newline = '\r\n' if '\r\n' in text else '\n'
     replacements = []
     additions = []

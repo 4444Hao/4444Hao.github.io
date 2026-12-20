@@ -1,4 +1,28 @@
-<!doctype html><html lang="zh-CN"><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>扫雷 · 口袋版</title>
+<!doctype html><html lang="zh-CN"><head>
+<meta charset=utf-8>
+<meta name="blog:slug" content="扫雷">
+<meta name="blog:published" content="2026-12-20T17:47:01+08:00">
+<meta name="blog:cover" content="/assets/covers/workshop/minesweeper.svg">
+<meta name=viewport content="width=device-width, initial-scale=1"><title>扫雷</title>
+<script>
+// ===== 站长配置区 START · 公开排名和投稿邮箱只改这里 =====
+const SUBMIT_EMAIL = "zouxinpangbai@qq.com"; // 双引号内填写公开收件邮箱
+// 每条记录占一行，放入对应方括号内。时间单位为毫秒，8521 代表 8.521 秒。
+// 示例（复制下一行时去掉开头的两个斜杠）
+// {name:"玩家昵称",ms:8521,date:"2026-12-20"},
+const PUBLIC_RANKING = {
+  beginner: [      // 初级
+{name:"4444hao",ms:27054,date:"2026-12-20"},
+  ],
+  intermediate: [  // 中级
+
+  ],
+  expert: [        // 高级
+
+  ]
+};
+// ===== 站长配置区 END · 自动按用时升序排列，展示前十 =====
+</script>
 <style>
 *{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;background:#087e80;display:flex;padding:8px;font:14px Tahoma,sans-serif;color:#161822}
@@ -30,16 +54,27 @@ button[aria-pressed=true]{background:#182f79;color:white}
 #status:not(:empty){padding:6px;text-align:center;margin:4px;font-weight:bold}
 dialog{width:min(330px,90vw);line-height:1.7}dialog::backdrop{background:#00153266}dialog button{width:100%}
 @media(max-height:480px){header,section{display:inline-flex;width:49%;padding:2px;margin:0;vertical-align:middle}header b{display:none}select{flex:1}output{font-size:17px;padding:0 2px}section button{min-width:0}.board-wrap{max-height:calc(100dvh - 175px)}}
+nav{display:flex;align-items:center;margin:0 4px;gap:4px}nav button{border:0;box-shadow:none;background:none;height:38px;padding:0 6px}nav button:hover{background:navy;color:white}nav small{margin-left:auto}section{margin-top:0}.board-wrap{max-height:max(145px,calc(100dvh - 265px))}
+#rank,#result{padding:5px;width:min(370px,95vw)}article{padding:12px}table{background:white;border:2px inset #eee;width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:center;padding:5px 2px;border-bottom:1px solid #bbb;overflow-wrap:anywhere}td:last-child{white-space:nowrap}th{background:#ddd}input,textarea{font:16px sans-serif;width:100%;padding:6px}textarea{font-size:13px;height:100px}aside{display:flex;gap:5px;margin:8px 0}#result strong{display:block;text-align:center;font:bold 30px monospace;color:navy;margin:10px}#msg{overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+.board-wrap{min-width:0;max-height:var(--limit,60dvh);margin:0 4px}
+.cell{border-width:clamp(1px,calc(var(--cell) / 14),2px)}
+@media(max-width:540px){body{padding:3px}main{padding:2px}.board-wrap{margin:0 1px}nav{margin:0}nav button{padding:0 4px}}
+@media(max-height:480px){header,section{width:auto;display:flex}header b{display:block}section{margin:0 4px}footer{margin-top:4px}}
+@media(max-height:480px) and (min-width:600px){
+main{grid-template-columns:240px minmax(0,1fr);column-gap:5px;grid-template-rows:auto auto auto auto auto 1fr}
+main>*{grid-column:1}.board-wrap{grid-column:2;grid-row:1/7;align-self:center;margin:0}
+nav{margin:0;font-size:12px}nav button{padding:0 2px}section{margin:0}header b{display:none}
+}
+dialog header{display:flex;width:100%;white-space:nowrap}dialog header button{flex:0 0 40px}#address,#msg{display:block;margin-top:6px;line-height:1.5}#address{font:bold 14px monospace;color:navy;user-select:all}#sharePic{margin-top:7px}#mail{font-weight:bold}
 </style>
-  <meta name="blog:slug" content="扫雷">
-  <meta name="blog:published" content="2026-12-20T17:47:01+08:00">
-<meta name="blog:cover" content="/assets/covers/workshop/minesweeper.svg">
-</head><body>
-<main><header><b><a href="/workshop/" title="返回数字工坊" aria-label="扫雷，返回数字工坊" style="color:inherit;text-decoration:none">扫雷</a></b><select id=difficulty aria-label="难度"><option value=beginner>初级 · 9×9</option><option value=intermediate>中级 · 16×16</option><option value=expert>高级 · 30×16</option></select><button aria-label="玩法" onclick="document.querySelector('dialog').showModal()">?</button></header>
+</head><body><main><header><b><a href="/workshop/" title="返回数字工坊" aria-label="扫雷，返回数字工坊" style="color:inherit;text-decoration:none">扫雷</a></b><select id=difficulty aria-label="难度"><option value=beginner>初级 · 9×9</option><option value=intermediate>中级 · 16×16</option><option value=expert>高级 · 30×16</option></select><button aria-label="玩法" onclick="document.querySelector('dialog').showModal()">?</button></header><nav><button id=ranks>排行榜</button><button id=sound></button><small id=best></small></nav>
 <section><output id=mineCounter aria-label="余雷"></output><button id=newGame>新局</button><output id=timer aria-label="秒"></output></section>
 <div class=board-wrap><div id=board class=board></div></div>
-<footer><button id=dig>揭开</button><button id=mark><i></i> 插旗</button></footer><div id=status role=status></div></main>
+<footer><button id=dig>揭开</button><button id=mark><i></i> 插旗</button></footer><button id=again hidden style="width:100%">查看战绩</button><div id=status role=status></div></main>
 <dialog><b>扫雷玩法</b><p>左边显示总雷数减去旗数，右边为用时。首次揭开安全，翻开所有安全格即可获胜。</p><p>选「插旗」可连续标记，再点撤旗。也可长按或右键标记。大棋盘可滑动，双指缩放页面。</p><p>揭开模式下，周围旗数与数字相同时双击数字可展开邻格。标错会踩雷。</p><form method=dialog><button>确定</button></form></dialog>
+<dialog id=rank><header>公开排行榜<button onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header><article><aside id=tabs></aside><p id=pb></p><table><thead><tr><th>排名</th><th>昵称</th><th>用时 / 秒</th><th>日期</th></tr></thead><tbody id=list></tbody></table></article></dialog>
+<dialog id=result><header>扫雷通关<button onclick="this.closest('dialog').close()" aria-label="关闭">×</button></header><article><strong id=score></strong><p id=info></p><label>公开昵称<input id=nick maxlength=16 placeholder="匿名"></label><aside><button id=copy>复制成绩</button><button id=save>保存图片</button></aside><button id=mail>邮箱投稿（纯文本）</button><button hidden id=sharePic>分享战绩图片</button><span id=address></span><small id=msg role=status></small><textarea readonly hidden id=manual></textarea></article></dialog>
 <script>
 (()=>{
 const boardEl=document.querySelector('#board'), mineEl=document.querySelector('#mineCounter'),
@@ -50,11 +85,76 @@ let W,H,M,cells=[],ended=false,flags=0,seconds=0,tick=null,first=true;
 const idx=(x,y)=>y*W+x;
 function around(i){let x=i%W,y=Math.floor(i/W),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let xx=x+dx,yy=y+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H)a.push(idx(xx,yy))}return a}
 function updateCounters(){mineEl.textContent=flags>M?'-'+String(flags-M).padStart(2,'0'):String(M-flags).padStart(3,'0');timerEl.textContent=String(Math.min(999,seconds)).padStart(3,'0')}
-function startTimer(){if(tick)return;tick=setInterval(()=>{if(!ended){seconds++;updateCounters()}},1000)}
+const $=s=>document.querySelector(s), labels={beginner:'初级',intermediate:'中级',expert:'高级'},fmt=n=>(n/1000).toFixed(3),memory={};
+function read(k){try{return localStorage.getItem('rm4.'+k)??memory[k]}catch{return memory[k]}}
+function put(k,v){memory[k]=String(v);try{localStorage.setItem('rm4.'+k,v)}catch{}}
+let start,record,audio,on=read('sound')!=='0';
+function beep(hz,d=.055){if(!on)return;try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='square';o.frequency.value=hz;g.gain.value=.034;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+d)}catch{}}
+function soundLabel(){$('#sound').textContent=on?'音效 开':'音效 关'}
+soundLabel();$('#sound').onclick=()=>{on=!on;put('sound',+on);soundLabel();beep(750)}
+function best(k){return read(k)!=null?fmt(+read(k))+' 秒':'暂无'}
+function showBest(){$('#best').textContent='最佳 '+best(difficulty.value)}
+function ranks(k){
+ $('#tabs').replaceChildren();$('#list').replaceChildren();
+ for(let key in labels){let b=document.createElement('button');b.textContent=labels[key];b.setAttribute('aria-pressed',key===k);b.onclick=()=>ranks(key);$('#tabs').append(b)}
+ $('#pb').textContent='个人最佳　'+best(k);
+ const rows=PUBLIC_RANKING[k].filter(v=>Number.isSafeInteger(v?.ms)&&v.ms>=0).sort((a,b)=>a.ms-b.ms).slice(0,10);
+ if(!rows.length)$('#list').insertRow().insertCell().colSpan=4;
+ if(!rows.length)$('#list').rows[0].cells[0].textContent='暂无公开成绩';
+ rows.forEach((v,i)=>{let row=$('#list').insertRow();for(let val of [i+1,v.name,fmt(v.ms),v.date])row.insertCell().textContent=val})
+}
+$('#ranks').onclick=()=>{ranks(difficulty.value);$('#rank').showModal()}
+function finish(){
+ const ms=Math.round(performance.now()-start),k=difficulty.value,prev=read(k),better=prev==null||ms<+prev;
+ seconds=Math.floor(ms/1000);record={ms,k,date:new Date().toLocaleDateString('sv-SE')};
+ if(better)put(k,ms);showBest();$('#score').textContent=fmt(ms)+' 秒';
+ $('#info').textContent=labels[k]+' · '+W+'×'+H+' · '+M+' 雷　'+(better?'新个人最佳':'最佳 '+best(k));
+ $('#again').hidden=false;$('#again').onclick=()=>$('#result').showModal();
+ $('#manual').hidden=true;$('#mail').disabled=!SUBMIT_EMAIL;$('#msg').textContent=SUBMIT_EMAIL?'自动填写邮件内容，无需附图。请在邮箱中确认发送。':'暂未设置投稿邮箱，可先保存战绩。';
+ $('#result').showModal()
+}
+const nick=()=>$('#nick').value.trim()||'匿名';
+function report(){return ['扫雷成绩投稿','公开昵称：'+nick(),'难度：'+labels[record.k],'棋盘：'+W+'×'+H+'，'+M+' 雷','通关用时：'+fmt(record.ms)+' 秒（'+record.ms+' 毫秒）','日期：'+record.date,'版本：V4.3'].join('\r\n')}
+$('#address').textContent='投稿至 '+SUBMIT_EMAIL;
+$('#mail').onclick=()=>{
+ if(!SUBMIT_EMAIL)return;
+ $('#msg').textContent='请确认发送。若邮箱未打开，可复制成绩自行发信。';
+ location.href='mailto:'+SUBMIT_EMAIL+'?subject='+encodeURIComponent('扫雷投稿 '+labels[record.k]+' '+fmt(record.ms)+'s')+'&body='+encodeURIComponent(report())};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('#msg').textContent='成绩已复制'}catch{let a=$('#manual');a.hidden=false;a.value=report();a.focus();a.select();$('#msg').textContent='请手动复制下方成绩'}};
+function card(){
+ let c=document.createElement('canvas');c.width=840;c.height=510;let x=c.getContext('2d');
+ function box(color,...r){x.fillStyle=color;x.fillRect(...r)}
+ function line(s,y,font,color){x.font=font;x.textAlign='center';x.fillStyle=color;x.fillText(s,420,y,730)}
+ box('#087e80',0,0,840,510);box('#fff',26,26,788,458);box('#414141',30,30,784,454);box('#ccc',30,30,780,450);box('#12287a',40,40,760,62);
+ line('扫雷    /    MINES     ·     V4.3',82,'bold 30px monospace','white');line(nick(),163,'bold 36px sans-serif','#151525');
+ box('#190e12',90,190,660,122);line(fmt(record.ms)+' s',277,'bold 82px monospace','#ff4637');
+ line(labels[record.k]+'   /   '+W+' × '+H+'   /   '+M+' 雷',376,'bold 32px sans-serif','#172677');
+ line(record.date,442,'28px monospace','#333');
+ return c
+}
+function saveCard(){
+ const a=document.createElement('a');a.download='Mines-'+record.ms+'.png';a.href=card().toDataURL('image/png');a.click()
+}
+$('#save').onclick=saveCard;
+if(typeof navigator!=='undefined'&&navigator.share&&navigator.canShare&&typeof File!=='undefined'){
+ const button=$('#sharePic');
+ try{button.hidden=!navigator.canShare({files:[new File(['x'],'test.png',{type:'image/png'})]})}catch{}
+ button.onclick=()=>{
+ const text=report(),name='Mines-'+record.ms+'.png';
+ $('#msg').textContent='请选择邮件应用，并手动填写上方收件地址。';
+ card().toBlob(async blob=>{
+ try{
+ if(!blob)throw Error();
+ await navigator.share({files:[new File([blob],name,{type:'image/png'})],title:'扫雷投稿',text})
+ }catch(e){$('#msg').textContent=e.name==='AbortError'?'已取消分享。':'分享不可用，可单独保存图片。'}
+ },'image/png')
+ }
+}
+function startTimer(){if(tick)return;start=performance.now();tick=setInterval(()=>{if(!ended){seconds=Math.floor((performance.now()-start)/1000);updateCounters()}},1000)}
 function stopTimer(){clearInterval(tick);tick=null}
-function newGame(){
+function newGame(){showBest();$("#again").hidden=true;
  const l=levels[difficulty.value];W=l.w;H=l.h;M=l.m;cells=Array.from({length:W*H},()=>({mine:false,n:0,open:false,flag:false}));
- ended=false;first=true;flags=0;seconds=0;stopTimer();cancel();mode(false);fit();statusEl.textContent='';
+ ended=false;first=true;flags=0;seconds=0;stopTimer();cancel();mode(false);statusEl.textContent='';fit();
  boardEl.style.gridTemplateColumns=`repeat(${W},var(--cell))`;boardEl.innerHTML='';wrap.scrollTo(0,0);
  cells.forEach((c,i)=>{let b=document.createElement('button');b.className='cell';b.type='button';b.dataset.i=i;b.setAttribute('aria-label',`第${Math.floor(i/W)+1}行第${i%W+1}列`);boardEl.append(b);c.el=b});
  updateCounters();
@@ -72,22 +172,41 @@ function renderCell(i){let c=cells[i],b=c.el;b.className='cell';b.textContent=''
 function reveal(i){
  let c=cells[i];if(c.open||c.flag||ended)return;
  if(first){first=false;placeMines(i);startTimer()}
- c.open=true;renderCell(i);
+ beep(c.mine?110:580,c.mine?.23:.04);c.open=true;renderCell(i);
  if(c.mine){lose(i);return}
  if(c.n===0){let stack=[i],seen=new Set([i]);while(stack.length){let q=stack.pop();for(let j of around(q)){let n=cells[j];if(!n.open&&!n.flag&&!n.mine){n.open=true;renderCell(j);if(n.n===0&&!seen.has(j)){seen.add(j);stack.push(j)}}}}}
  checkWin();
 }
 function clickCell(i){if(ended)return;let c=cells[i];if(c.open){chord(i);return}reveal(i)}
-function toggleFlag(i){if(ended||cells[i].open)return;let c=cells[i];if(!c.flag&&flags>=M+99)return;c.flag=!c.flag;flags+=c.flag?1:-1;renderCell(i);updateCounters();if(!first)checkWin()}
+function toggleFlag(i){if(ended||cells[i].open)return;let c=cells[i];if(!c.flag&&flags>=M+99)return;beep(c.flag?340:840);c.flag=!c.flag;flags+=c.flag?1:-1;renderCell(i);updateCounters();if(!first)checkWin()}
 function chord(i){let c=cells[i];if(ended||!c.open||!c.n)return;let aroundCells=around(i),flagged=aroundCells.filter(j=>cells[j].flag).length;if(flagged!==c.n)return;for(let j of aroundCells){if(!cells[j].open&&!cells[j].flag){if(cells[j].mine){cells[j].open=true;renderCell(j);lose(j);return}else reveal(j)}}}
 function lose(hit){ended=true;stopTimer();cells.forEach((c,i)=>{if(c.mine){c.open=true;renderCell(i)}else if(c.flag){c.el.textContent='✖';c.el.style.color='#c00'}});hit!==undefined&&cells[hit].el.classList.add('exploded');statusEl.textContent='踩雷了，点击「新局」再试一次。'}
-function checkWin(){if(cells.every(c=>c.mine||c.open)){ended=true;stopTimer();flags=M;updateCounters();statusEl.textContent=`通关！用时 ${seconds} 秒。`;cells.forEach((c,i)=>{if(c.mine&&!c.flag){c.flag=true;renderCell(i)}})}}
+function checkWin(){if(cells.every(c=>c.mine||c.open)){ended=true;stopTimer();finish();flags=M;updateCounters();statusEl.textContent=`通关！用时 ${fmt(record.ms)} 秒。`;cells.forEach((c,i)=>{if(c.mine&&!c.flag){c.flag=true;renderCell(i)}})}}
 const wrap=boardEl.parentElement, dig=document.querySelector('#dig'),mark=document.querySelector('#mark');
 let marking=false,press,lastTap;
 function fit(){
- let size=Math.min(W===9?42:32,Math.max(30,Math.floor((innerWidth-40)/W)));
- document.body.style.setProperty('--cell',size+'px');
- document.body.style.setProperty('--width',(size*W+24)+'px')
+ const main=$('main'),style=document.body.style;
+ const side=matchMedia('(max-height:480px) and (min-width:600px)').matches;
+ const narrow=matchMedia('(max-width:540px)').matches;
+ const width=document.documentElement.clientWidth, height=innerHeight;
+ const gutter=side?261:narrow?14:24;
+ const available=width-(narrow?6:16);
+ const cap=W===9?42:32;
+ const min=W===9?28:W===16?21:23;
+ const room=available-gutter;
+ const shell=Math.min(available,Math.max(side?550:310,Math.min(room,W*cap)+gutter));
+ style.setProperty('--width',shell+'px');
+ const overhead=side?32:Math.ceil(main.getBoundingClientRect().height-wrap.getBoundingClientRect().height)+(narrow?10:20);
+ const space=Math.max(132,height-overhead);
+ let size=Math.max(min,Math.min(cap,Math.floor((shell-gutter)/W),Math.floor(space/H)));
+ // 单轴确实放不下时，保留另一轴的可用面积
+ if(size*W>shell-gutter||size*H>space){
+   const fitsX=(shell-gutter)/W, fitsY=space/H;
+   size=Math.floor(Math.min(cap, fitsX>=min?fitsX:30, fitsY>=min?fitsY:30));
+ }
+ style.setProperty('--cell',size+'px');
+ style.setProperty('--limit',(space+4)+'px');
+ style.setProperty('--width',Math.min(shell,Math.max(side?550:310,W*size+gutter+(H*size>space?18:0)))+'px');
 }
 function mode(v){marking=v;lastTap=null;dig.setAttribute('aria-pressed',!v);mark.setAttribute('aria-pressed',v)}
 dig.onclick=()=>mode(false);mark.onclick=()=>mode(true);

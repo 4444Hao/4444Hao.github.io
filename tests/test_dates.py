@@ -113,6 +113,28 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual((self.workshop / 'renamed/index.html').read_bytes(), aligned)
         self.assertEqual(first, self.entries()[0])
 
+    def test_omitted_tags(self):
+        page = self.workshop / 'game.html'
+        head = ('<meta charset=utf-8><title>扫雷</title>\r\n'
+                '<script>const html = "<body></head></html>";</script>'
+                '<style>main{display:grid}</style>')
+        body = '<main><svg><title>图标</title></svg></main><script>play()</script>'
+        raw = '\ufeff<!doctype html><html>' + head + body + '</html>'
+        page.write_bytes(raw.encode())
+        partial = self.journal / 'partial.html'
+        partial.write_bytes(b'<head><title>Post</title><body class="post">Hello')
+        self.run_script('--check', code=1)
+        self.assertEqual(page.read_bytes(), raw.encode())
+        self.run_script()
+        result = page.read_bytes().decode()
+        self.assertTrue(result.startswith('\ufeff<!doctype html><html><head>' + head))
+        self.assertTrue(result.endswith('</head><body>' + body + '</body></html>'))
+        self.assertIn('name="blog:slug" content="game"', result)
+        self.assertIn('name="blog:published"', result)
+        self.assertTrue(partial.read_bytes().endswith(b'</head><body class="post">Hello</body>'))
+        self.run_script('--check')
+        self.assertEqual(page.read_bytes(), result.encode())
+
     def test_invalid_date_and_rollback(self):
         page = self.journal / 'broken.html'
         page.write_bytes(b'<head><title>Test</title><meta name="blog:published" content="2025-02-31"></head>')
