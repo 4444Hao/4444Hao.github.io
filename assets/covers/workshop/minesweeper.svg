@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="260" viewBox="0 0 480 260">
+<defs>
+<radialGradient id="bg"><stop stop-color="#343434"/><stop offset="1" stop-color="#101010"/></radialGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#aaa"/></pattern>
+</defs>
+<rect width="480" height="260" fill="url(#bg)"/>
+<rect width="480" height="260" fill="url(#dots)" opacity=".17"/>
+<rect x="447" y="21" width="7" height="7" fill="white" opacity="0.3"/>
+<rect x="50" y="196" width="3" height="3" fill="white" opacity="0.4"/>
+<rect x="20" y="71" width="5" height="5" fill="white" opacity="0.1"/>
+<rect x="373" y="69" width="3" height="3" fill="white" opacity="0.2"/>
+<rect x="428" y="31" width="5" height="5" fill="white" opacity="0.5"/>
+<rect x="384" y="85" width="5" height="5" fill="white" opacity="0.2"/>
+<rect x="36" y="107" width="1" height="1" fill="white" opacity="0.5"/>
+<rect x="423" y="217" width="5" height="5" fill="white" opacity="0.4"/>
+<rect x="444" y="58" width="1" height="1" fill="white" opacity="0.2"/>
+<rect x="428" y="124" width="3" height="3" fill="white" opacity="0.6"/>
+<rect x="73" y="126" width="1" height="1" fill="white" opacity="0.7"/>
+<rect x="59" y="15" width="3" height="3" fill="white" opacity="0.5"/>
+<rect x="56" y="198" width="2" height="2" fill="white" opacity="0.3"/>
+<rect x="439" y="177" width="1" height="1" fill="white" opacity="0.3"/>
+<rect x="53" y="212" width="5" height="5" fill="white" opacity="0.2"/>
+<rect x="422" y="67" width="7" height="7" fill="white" opacity="0.6"/>
+<rect x="358" y="190" width="2" height="2" fill="white" opacity="0.4"/>
+<rect x="107" y="85" width="1" height="1" fill="white" opacity="0.3"/>
+<rect x="384" y="81" width="3" height="3" fill="white" opacity="0.4"/>
+<rect x="434" y="166" width="5" height="5" fill="white" opacity="0.6"/>
+<rect x="397" y="178" width="7" height="7" fill="white" opacity="0.4"/>
+<rect x="454" y="110" width="7" height="7" fill="white" opacity="0.4"/>
+<rect x="109" y="118" width="2" height="2" fill="white" opacity="0.2"/>
+<rect x="377" y="99" width="5" height="5" fill="white" opacity="0.6"/>
+<rect x="401" y="41" width="3" height="3" fill="white" opacity="0.4"/>
+<rect x="87" y="116" width="3" height="3" fill="white" opacity="0.1"/>
+<rect x="418" y="105" width="5" height="5" fill="white" opacity="0.5"/>
+<rect x="379" y="149" width="3" height="3" fill="white" opacity="0.2"/>
+<rect x="118" y="30" width="3" height="3" fill="white" opacity="0.4"/>
+<rect x="16" y="201" width="5" height="5" fill="white" opacity="0.6"/>
+<rect x="45" y="144" width="1" height="1" fill="white" opacity="0.4"/>
+<rect x="95" y="198" width="7" height="7" fill="white" opacity="0.4"/>
+<rect x="121" y="188" width="5" height="5" fill="white" opacity="0.6"/>
+<rect x="421" y="150" width="2" height="2" fill="white" opacity="0.4"/>
+<rect x="417" y="35" width="7" height="7" fill="white" opacity="0.7"/>
+<rect x="356" y="235" width="7" height="7" fill="white" opacity="0.4"/>
+<rect x="364" y="121" width="1" height="1" fill="white" opacity="0.7"/>
+<rect x="412" y="158" width="5" height="5" fill="white" opacity="0.2"/>
+<rect x="34" y="57" width="1" height="1" fill="white" opacity="0.2"/>
+<rect x="464" y="138" width="5" height="5" fill="white" opacity="0.4"/>
+<rect x="110" y="199" width="7" height="7" fill="white" opacity="0.6"/>
+<rect x="441" y="51" width="1" height="1" fill="white" opacity="0.2"/>
+<rect x="454" y="113" width="5" height="5" fill="white" opacity="0.7"/>
+<rect x="373" y="237" width="7" height="7" fill="white" opacity="0.1"/>
+<rect x="64" y="184" width="7" height="7" fill="white" opacity="0.2"/>
+<rect x="402" y="136" width="3" height="3" fill="white" opacity="0.2"/>
+<rect x="99" y="162" width="1" height="1" fill="white" opacity="0.6"/>
+<rect x="400" y="178" width="7" height="7" fill="white" opacity="0.3"/>
+<rect x="61" y="109" width="1" height="1" fill="white" opacity="0.7"/>
+<rect x="85" y="71" width="5" height="5" fill="white" opacity="0.4"/>
+<rect x="462" y="210" width="5" height="5" fill="white" opacity="0.4"/>
+<rect x="17" y="206" width="5" height="5" fill="white" opacity="0.4"/>
+<rect x="72" y="229" width="1" height="1" fill="white" opacity="0.3"/>
+<defs>
+<g id="tile"><path fill="#555" d="M-29 0v8l29 15 29-15V0Z"/><path fill="#999" d="M-29 0v8l29 15v-8Z"/><path fill="#eee" d="M-29 0 0-15 29 0 0 15Z"/><path fill="#888" d="M-29 0 0 15 29 0Z"/><path fill="#bbb" d="M-22 0 0-11 22 0 0 11Z"/></g>
+<g id="flag" stroke="#151515" stroke-width="4"><path fill="#fff" d="M0 0V-47L-27-35 0-27"/><path d="M-10 1H10"/></g>
+</defs>
+<g transform="translate(240 29)"><use xlink:href="#tile"/></g>
+<g transform="translate(270 45)"><use xlink:href="#tile"/></g>
+<g transform="translate(300 61)"><use xlink:href="#tile"/></g>
+<g transform="translate(330 77)"><use xlink:href="#tile"/></g>
+<g transform="translate(360 93)"><use xlink:href="#tile"/><use xlink:href="#flag"/></g>
+<g transform="translate(390 109)"><use xlink:href="#tile"/></g>
+<g transform="translate(420 125)"><use xlink:href="#tile"/></g>
+<g transform="translate(210 45)"><use xlink:href="#tile"/></g>
+<g transform="translate(240 61)"><use xlink:href="#tile"/></g>
+<g transform="translate(270 77)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">2</text></g>
+<g transform="translate(300 93)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(330 109)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(360 125)"><use xlink:href="#tile"/></g>
+<g transform="translate(390 141)"><use xlink:href="#tile"/></g>
+<g transform="translate(180 61)"><use xlink:href="#tile"/></g>
+<g transform="translate(210 77)"><use xlink:href="#tile"/></g>
+<g transform="translate(240 93)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(270 109)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/></g>
+<g transform="translate(300 125)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(330 141)"><use xlink:href="#tile"/></g>
+<g transform="translate(360 157)"><use xlink:href="#tile"/></g>
+<g transform="translate(150 77)"><use xlink:href="#tile"/></g>
+<g transform="translate(180 93)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">2</text></g>
+<g transform="translate(210 109)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(240 125)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/></g>
+<g transform="translate(270 141)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(300 157)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">2</text></g>
+<g transform="translate(330 173)"><use xlink:href="#tile"/></g>
+<g transform="translate(120 93)"><use xlink:href="#tile"/></g>
+<g transform="translate(150 109)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(180 125)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/></g>
+<g transform="translate(210 141)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/></g>
+<g transform="translate(240 157)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(270 173)"><use xlink:href="#tile"/></g>
+<g transform="translate(300 189)"><use xlink:href="#tile"/></g>
+<g transform="translate(90 109)"><use xlink:href="#tile"/></g>
+<g transform="translate(120 125)"><use xlink:href="#tile"/><use xlink:href="#flag"/></g>
+<g transform="translate(150 141)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(180 157)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">1</text></g>
+<g transform="translate(210 173)"><path fill="#454545" stroke="#777" d="M-29 8 0-7 29 8 0 23Z"/><text y="16" text-anchor="middle" fill="white" font-family="monospace" font-size="22" font-weight="bold">2</text></g>
+<g transform="translate(240 189)"><use xlink:href="#tile"/></g>
+<g transform="translate(270 205)"><use xlink:href="#tile"/></g>
+<g transform="translate(60 125)"><use xlink:href="#tile"/></g>
+<g transform="translate(90 141)"><use xlink:href="#tile"/></g>
+<g transform="translate(120 157)"><use xlink:href="#tile"/></g>
+<g transform="translate(150 173)"><use xlink:href="#tile"/></g>
+<g transform="translate(180 189)"><use xlink:href="#tile"/></g>
+<g transform="translate(210 205)"><use xlink:href="#tile"/></g>
+<g transform="translate(240 221)"><use xlink:href="#tile"/></g>
+<g transform="translate(240 122) scale(5)" fill="#111" stroke="#eee" stroke-width=".65" paint-order="stroke">
+<path d="M-1-9H1V-6H4V-5L6-7 7-6 5-4H6V-1H9V1H6V4H5L7 6 6 7 4 5V6H1V9H-1V6H-4V5L-6 7-7 6-5 4H-6V1H-9V-1H-6V-4H-5L-7-6-6-7-4-5V-6H-1Z"/><path fill="white" stroke="none" d="M-4-3H-1V0H-4Z"/></g></svg>

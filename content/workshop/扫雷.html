@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>扫雷 · 口袋版</title>
+<style>
+*{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:#087e80;display:flex;padding:8px;font:14px Tahoma,sans-serif;color:#161822}
+main,button,dialog{background:#c7c8c6;border:2px solid;border-color:white #434548 #434548 white;box-shadow:inset -1px -1px #858789}
+main{margin:auto;width:min(100%,var(--width,400px));padding:4px;min-width:0;box-shadow:4px 5px #003a4055}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{background:linear-gradient(100deg,#142573,#216799);color:white;font:bold 16px Tahoma,sans-serif;padding:4px 4px 4px 12px}
+select,button{font:inherit;color:#141721;cursor:pointer;height:40px;touch-action:manipulation}
+select{font-size:16px;padding:0 6px;background:#eee;border:2px inset #eee}
+header button{width:40px;font-weight:bold}
+header b{flex:1}
+section,.board-wrap,#status{border:2px solid;border-color:#777 white white #777}
+section{margin:8px 4px;padding:6px}
+section button{min-width:78px;font-weight:bold}
+output{background:#1c1011;color:#ff4637;font:bold 28px/34px monospace;letter-spacing:2px;padding:0 6px;border:2px inset #ccc;text-shadow:0 0 4px #ff201b88}
+.board-wrap{margin:4px;overflow:auto;max-height:max(155px,calc(100dvh - 235px));overscroll-behavior:contain;background:#999}
+.board{display:grid;width:max-content;margin:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.cell{width:var(--cell);height:var(--cell);padding:0;position:relative;font:bold calc(var(--cell)*.64)/1 Arial}
+.open{background:#bdbfbd;border:0;box-shadow:inset 1px 1px #888}
+.mine{color:black}.exploded{background:#ff5146}
+.n1{color:#0000ff}.n2{color:#008000}.n3{color:#f00}.n4{color:#000080}.n5{color:#800000}.n6{color:#008080}.n7{color:#000}.n8{color:#808080}
+
+.flag:empty:before,i{pointer-events:none;content:"";display:inline-block;width:.95em;height:1em;background:linear-gradient(#f12620 0 54%,#16161b 54%);clip-path:polygon(65% 0,65% 78%,86% 78%,86% 88%,100% 88%,100% 100%,10% 100%,10% 88%,25% 88%,25% 78%,54% 78%,54% 56%,0 30%);vertical-align:-.12em}
+footer{margin:8px 4px 4px}
+footer button{height:48px;flex:1;font-weight:bold;font-size:16px}
+button:active,button[aria-pressed=true]{border-color:#494949 white white #494949;box-shadow:none}
+button[aria-pressed=true]{background:#182f79;color:white}
+#mark[aria-pressed=true]{background:#ffe7bb;color:#8c1212}
+#status:not(:empty){padding:6px;text-align:center;margin:4px;font-weight:bold}
+dialog{width:min(330px,90vw);line-height:1.7}dialog::backdrop{background:#00153266}dialog button{width:100%}
+@media(max-height:480px){header,section{display:inline-flex;width:49%;padding:2px;margin:0;vertical-align:middle}header b{display:none}select{flex:1}output{font-size:17px;padding:0 2px}section button{min-width:0}.board-wrap{max-height:calc(100dvh - 175px)}}
+</style>
+  <meta name="blog:slug" content="扫雷">
+  <meta name="blog:published" content="2026-12-20T17:47:01+08:00">
+<meta name="blog:cover" content="/assets/covers/workshop/minesweeper.svg">
+</head><body>
+<main><header><b><a href="/workshop/" title="返回数字工坊" aria-label="扫雷，返回数字工坊" style="color:inherit;text-decoration:none">扫雷</a></b><select id=difficulty aria-label="难度"><option value=beginner>初级 · 9×9</option><option value=intermediate>中级 · 16×16</option><option value=expert>高级 · 30×16</option></select><button aria-label="玩法" onclick="document.querySelector('dialog').showModal()">?</button></header>
+<section><output id=mineCounter aria-label="余雷"></output><button id=newGame>新局</button><output id=timer aria-label="秒"></output></section>
+<div class=board-wrap><div id=board class=board></div></div>
+<footer><button id=dig>揭开</button><button id=mark><i></i> 插旗</button></footer><div id=status role=status></div></main>
+<dialog><b>扫雷玩法</b><p>左边显示总雷数减去旗数，右边为用时。首次揭开安全，翻开所有安全格即可获胜。</p><p>选「插旗」可连续标记，再点撤旗。也可长按或右键标记。大棋盘可滑动，双指缩放页面。</p><p>揭开模式下，周围旗数与数字相同时双击数字可展开邻格。标错会踩雷。</p><form method=dialog><button>确定</button></form></dialog>
+<script>
+(()=>{
+const boardEl=document.querySelector('#board'), mineEl=document.querySelector('#mineCounter'),
+ timerEl=document.querySelector('#timer'),
+ statusEl=document.querySelector('#status'),difficulty=document.querySelector('#difficulty');
+const levels={beginner:{w:9,h:9,m:10},intermediate:{w:16,h:16,m:40},expert:{w:30,h:16,m:99}};
+let W,H,M,cells=[],ended=false,flags=0,seconds=0,tick=null,first=true;
+const idx=(x,y)=>y*W+x;
+function around(i){let x=i%W,y=Math.floor(i/W),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let xx=x+dx,yy=y+dy;if(xx>=0&&xx<W&&yy>=0&&yy<H)a.push(idx(xx,yy))}return a}
+function updateCounters(){mineEl.textContent=flags>M?'-'+String(flags-M).padStart(2,'0'):String(M-flags).padStart(3,'0');timerEl.textContent=String(Math.min(999,seconds)).padStart(3,'0')}
+function startTimer(){if(tick)return;tick=setInterval(()=>{if(!ended){seconds++;updateCounters()}},1000)}
+function stopTimer(){clearInterval(tick);tick=null}
+function newGame(){
+ const l=levels[difficulty.value];W=l.w;H=l.h;M=l.m;cells=Array.from({length:W*H},()=>({mine:false,n:0,open:false,flag:false}));
+ ended=false;first=true;flags=0;seconds=0;stopTimer();cancel();mode(false);fit();statusEl.textContent='';
+ boardEl.style.gridTemplateColumns=`repeat(${W},var(--cell))`;boardEl.innerHTML='';wrap.scrollTo(0,0);
+ cells.forEach((c,i)=>{let b=document.createElement('button');b.className='cell';b.type='button';b.dataset.i=i;b.setAttribute('aria-label',`第${Math.floor(i/W)+1}行第${i%W+1}列`);boardEl.append(b);c.el=b});
+ updateCounters();
+}
+function placeMines(safeIndex){
+ let forbidden=new Set([safeIndex,...around(safeIndex)]);
+ // If there are enough cells, the first click and its neighbours are guaranteed safe.
+ let candidates=cells.map((_,i)=>i).filter(i=>!forbidden.has(i));
+ // Tiny boards are not an issue for the offered presets, but retain a safe fallback.
+ if(candidates.length<M)candidates=cells.map((_,i)=>i).filter(i=>i!==safeIndex);
+ for(let k=0;k<M;k++){let r=k+Math.floor(Math.random()*(candidates.length-k));[candidates[k],candidates[r]]=[candidates[r],candidates[k]];cells[candidates[k]].mine=true}
+ cells.forEach((c,i)=>c.n=around(i).filter(j=>cells[j].mine).length);
+}
+function renderCell(i){let c=cells[i],b=c.el;b.className='cell';b.textContent='';if(c.open){b.classList.add('open');if(c.mine){b.classList.add('mine');b.textContent='✹'}else if(c.n){b.textContent=c.n;b.classList.add('n'+c.n)}}else if(c.flag){b.classList.add('flag');b.textContent=''}}
+function reveal(i){
+ let c=cells[i];if(c.open||c.flag||ended)return;
+ if(first){first=false;placeMines(i);startTimer()}
+ c.open=true;renderCell(i);
+ if(c.mine){lose(i);return}
+ if(c.n===0){let stack=[i],seen=new Set([i]);while(stack.length){let q=stack.pop();for(let j of around(q)){let n=cells[j];if(!n.open&&!n.flag&&!n.mine){n.open=true;renderCell(j);if(n.n===0&&!seen.has(j)){seen.add(j);stack.push(j)}}}}}
+ checkWin();
+}
+function clickCell(i){if(ended)return;let c=cells[i];if(c.open){chord(i);return}reveal(i)}
+function toggleFlag(i){if(ended||cells[i].open)return;let c=cells[i];if(!c.flag&&flags>=M+99)return;c.flag=!c.flag;flags+=c.flag?1:-1;renderCell(i);updateCounters();if(!first)checkWin()}
+function chord(i){let c=cells[i];if(ended||!c.open||!c.n)return;let aroundCells=around(i),flagged=aroundCells.filter(j=>cells[j].flag).length;if(flagged!==c.n)return;for(let j of aroundCells){if(!cells[j].open&&!cells[j].flag){if(cells[j].mine){cells[j].open=true;renderCell(j);lose(j);return}else reveal(j)}}}
+function lose(hit){ended=true;stopTimer();cells.forEach((c,i)=>{if(c.mine){c.open=true;renderCell(i)}else if(c.flag){c.el.textContent='✖';c.el.style.color='#c00'}});hit!==undefined&&cells[hit].el.classList.add('exploded');statusEl.textContent='踩雷了，点击「新局」再试一次。'}
+function checkWin(){if(cells.every(c=>c.mine||c.open)){ended=true;stopTimer();flags=M;updateCounters();statusEl.textContent=`通关！用时 ${seconds} 秒。`;cells.forEach((c,i)=>{if(c.mine&&!c.flag){c.flag=true;renderCell(i)}})}}
+const wrap=boardEl.parentElement, dig=document.querySelector('#dig'),mark=document.querySelector('#mark');
+let marking=false,press,lastTap;
+function fit(){
+ let size=Math.min(W===9?42:32,Math.max(30,Math.floor((innerWidth-40)/W)));
+ document.body.style.setProperty('--cell',size+'px');
+ document.body.style.setProperty('--width',(size*W+24)+'px')
+}
+function mode(v){marking=v;lastTap=null;dig.setAttribute('aria-pressed',!v);mark.setAttribute('aria-pressed',v)}
+dig.onclick=()=>mode(false);mark.onclick=()=>mode(true);
+function cancel(){clearTimeout(press?.timer);press=null}
+function act(i){
+ if(ended)return;
+ if(marking)return toggleFlag(i);
+ if(!cells[i].open){lastTap=null;return reveal(i)}
+ let now=performance.now();
+ if(lastTap?.i===i&&now-lastTap.now<400){chord(i);lastTap=null}else lastTap={i,now}
+}
+boardEl.onpointerdown=e=>{
+ cancel();if(ended||!e.isPrimary||e.button!==0||!e.target.matches('.cell'))return;
+ let i=+e.target.dataset.i;
+ press={i,x:e.clientX,y:e.clientY,id:e.pointerId};
+ e.target.setPointerCapture(e.pointerId);
+ if(e.pointerType!=='mouse')press.timer=setTimeout(()=>{cancel();toggleFlag(i)},350)
+};
+boardEl.onpointermove=e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)cancel()};
+boardEl.onpointercancel=cancel;
+boardEl.onpointerup=e=>{if(press&&press.id===e.pointerId){let i=press.i;cancel();if(document.elementFromPoint(e.clientX,e.clientY)===cells[i].el)act(i)}};
+boardEl.oncontextmenu=e=>{e.preventDefault();if(e.pointerType!=='touch'&&e.pointerType!=='pen'&&e.button===2&&e.target.matches('.cell'))toggleFlag(+e.target.dataset.i)};
+boardEl.onclick=e=>{if(e.detail===0&&e.target.matches('.cell'))act(+e.target.dataset.i)};
+addEventListener('blur',cancel);addEventListener('resize',fit);
+document.querySelector('#newGame').onclick=difficulty.onchange=newGame;
+if(innerWidth>650)difficulty.value='intermediate';
+newGame();
+})();
+</script></body></html>

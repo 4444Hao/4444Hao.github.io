@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="260" viewBox="0 0 480 260">
+<defs>
+<radialGradient id="bg"><stop stop-color="#343434"/><stop offset="1" stop-color="#101010"/></radialGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#aaa"/></pattern>
+</defs>
+<rect width="480" height="260" fill="url(#bg)"/>
+<rect width="480" height="260" fill="url(#dots)" opacity=".17"/>
+<defs>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="white" opacity=".14" d="M0 1H4"/></pattern>
+<pattern id="ascii" width="50" height="36" patternUnits="userSpaceOnUse"><text font-family="monospace" font-size="12" fill="#ccc"><tspan x="0" y="10">#%#==++</tspan><tspan x="0" y="22">::+##%#</tspan><tspan x="0" y="34">=++*:::</tspan></text></pattern>
+</defs>
+<g fill="url(#ascii)" stroke="#999" stroke-width="1.5" stroke-linejoin="round">
+<path d="M99 46L145 19H379L340 46Z"/>
+<path d="M340 46L379 19V174L340 203Z"/>
+<rect x="95" y="43" width="248" height="161" rx="9"/>
+<path d="M113 207H327L357 231H80Z"/><path d="M80 231H357V238H80Z"/>
+</g>
+<path stroke="#121212" stroke-width="6" d="M353 81L370 69M353 92L370 80M353 103L370 91M353 114L370 102"/>
+<rect x="106" y="54" width="226" height="139" rx="13" fill="#111"/>
+<rect x="112" y="60" width="214" height="121" rx="17" fill="url(#bg)" stroke="#888"/>
+<g font-family="monospace" fill="#fff">
+<text x="127" y="104" font-size="18" font-weight="bold">guest@4444hao:~$</text>
+<text x="127" y="146" font-size="34">&gt;</text>
+<path fill="white" d="M153 124H173V148H153Z" filter="url(#blur)"/><path d="M153 124H173V148H153Z"/>
+</g>
+<rect x="112" y="60" width="214" height="121" rx="17" fill="url(#scan)"/>
+<path stroke="#ddd" stroke-width="3" d="M302 187h15M184 226h69"/>
+</svg>
