@@ -22,6 +22,15 @@ def offset(text, position):
     return start + column
 
 
+LABELS = {
+    'description': '列表简介，留空沿用栏目默认规则',
+    'blog:cover': '封面路径，留空自动选择，none 隐藏',
+    'blog:slug': '固定链接标识，发布后请保留',
+    'blog:published': '首次发布时间，决定列表排序',
+    'blog:updated': '最后更新时间，由 --update 登记',
+}
+
+
 class Layout(Scan):
     """Locate omitted document tags without serializing the page."""
     head_tags = {'base', 'basefont', 'bgsound', 'link', 'meta', 'title', 'style',
@@ -29,6 +38,7 @@ class Layout(Scan):
 
     def __init__(self, text):
         self.first = self.end_head = self.content = self.end_body = self.end_html = None
+        self.title_end = None
         self.body = False
         super().__init__(text)
 
@@ -47,6 +57,8 @@ class Layout(Scan):
         super().handle_data(data)
 
     def handle_endtag(self, tag):
+        if tag == 'title' and self.in_title and not self.skip:
+            self.title_end = self.getpos()
         if not self.skip and not self.in_title:
             if tag == 'head':
                 self.end_head = self.getpos()
@@ -82,16 +94,35 @@ def edit_head(entry, changes):
     newline = '\r\n' if '\r\n' in text else '\n'
     replacements = []
     additions = []
-    for name, value in changes.items():
-        tag = f'<meta name="{name}" content="{E(value)}">'
+    def label(end, description):
+        note = f'<!-- {description} -->'
+        if not text.startswith(' ' + note, end):
+            replacements.append((end, end, ' ' + note))
+
+    # Only annotate on initial registration, never sweep already published files.
+    registering = 'blog:slug' in changes or 'blog:published' in changes
+    if registering and layout.title_end:
+        end = layout.title_end
+        original = raw.decode('utf-8-sig')
+        title_end = original.index('>', offset(original, end)) + 1
+        label(title_end + (0 if layout.head_start else len('<head>')), '列表标题和浏览器标签页标题')
+    for name, description in LABELS.items():
+        if not registering and name not in changes:
+            continue
+        if name not in changes and name not in scan.locations and name not in ('description', 'blog:cover'):
+            continue
+        tag = f'<meta name="{name}" content="{E(changes.get(name, ""))}">'
         if name in scan.locations:
             position, original = scan.locations[name][0]
             if not scan.head_start < position < scan.head_end:
                 raise ValueError(f"{entry['source']}: {name} 应位于 head 内")
             start = offset(text, position)
-            replacements.append((start, start + len(original), tag))
+            end = start + len(original)
+            if name in changes:
+                replacements.append((start, end, tag))
+            label(end, description)
         else:
-            additions.append('  ' + tag)
+            additions.append(f'  {tag} <!-- {description} -->')
     if additions:
         end = offset(text, scan.head_end)
         line_start = text.rfind('\n', 0, end) + 1
@@ -99,8 +130,8 @@ def edit_head(entry, changes):
             end = line_start
         else:
             additions.insert(0, '')
-        replacements.append((end, end, newline.join(additions) + newline))
-    for start, end, replacement in sorted(replacements, reverse=True):
+        replacements.insert(0, (end, end, newline.join(additions) + newline))
+    for start, end, replacement in sorted(replacements, key=lambda edit: edit[:2], reverse=True):
         text = text[:start] + replacement + text[end:]
     return text.encode('utf-8-sig' if raw.startswith(codecs.BOM_UTF8) else 'utf-8')
 
