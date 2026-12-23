@@ -155,6 +155,8 @@ def plan(entries, update, now):
         fields = {}
         if not scan.meta.get('blog:slug', '').strip():
             fields['blog:slug'] = entry['slug']
+            if not entry['slug'].isascii():
+                print(f"{path.relative_to(ROOT)}: 默认链接为 {entry['route']}，如需英文短链接，请在首次发布前填写 blog:slug。")
         if not scan.meta.get('blog:published', '').strip():
             fields['blog:published'] = entry['published'] or now
         if update and entry['updated'] != now:
