@@ -85,6 +85,7 @@ class Scan(HTMLParser):
         self.in_chrome = 0
         self.resources = []
         self.in_title = self.in_body = False
+        self.has_license_link = False
         self.head_start = None
         self.head_end = None
         self.skip = 0
@@ -94,6 +95,8 @@ class Scan(HTMLParser):
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if not self.skip and not self.in_body and self.head_end is None:
+            if tag == 'link' and 'license' in (a.get('rel') or '').lower().split():
+                self.has_license_link = True
             if tag == 'head':
                 self.head_start = self.getpos()
             if tag == 'title' and not self.title:
@@ -348,7 +351,7 @@ def build():
     if dest.is_symlink():raise ValueError('dist 不可为符号链接')
     with tempfile.TemporaryDirectory(prefix='.build-',dir=ROOT) as tmp:
         out=Path(tmp)/'site';out.mkdir();shutil.copytree(ROOT/'assets',out/'assets');write(out,'.nojekyll','')
-        paths=['/','/all/','/about/']
+        paths=['/','/all/','/about/','/copyright/']
         # Copy every page/package first so cover resolution can inspect final public paths.
         for n in entries:
             target=out/ unquote(n['route']).lstrip('/')
@@ -373,6 +376,8 @@ def build():
         write(out,'all/index.html',page('归档',catalog(journal_entries,'走心旁白 · 归档'),'/all/','all'))
         redirect(out,'/archive/','/all/')
         write(out,'about/index.html',page('关于','<section class="about panel"><h1 class="page-title">4444hao</h1><p>走心旁白 · 数字工坊</p><p><a href="/feed.xml">RSS</a> · <a href="https://github.com/4444Hao">GitHub</a></p></section>','/about/','about'))
+        rights=(ROOT/'templates/copyright.html').read_text(encoding='utf-8')
+        write(out,'copyright/index.html',page('版权与使用说明',rights,'/copyright/','copyright','4444hao 的原创作品、第三方资源与授权联系方式。'))
         write(out,'404.html',page('未找到','<section class="page-head"><h1>页面未找到</h1><p><a href="/">返回首页</a> · <a href="/all/">浏览归档</a></p></section>','/404.html'))
         for typ,p in LEGACY.items():
             group=[n for n in journal_entries if (n['legacy_type'] or n['content_type'])==typ]; href='/'+p+'/'

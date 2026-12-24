@@ -144,6 +144,39 @@ class PublicationTests(unittest.TestCase):
         self.run_script('--check')
         self.assertEqual(page.read_bytes(), result.encode())
 
+    def test_rights_on_first_registration(self):
+        cases = {
+            'own': '<meta name="blog:published" content="2022-01-02">',
+            'guest': '<meta name="author" content="Guest">',
+            'custom': '<meta name="blog:license" content="custom">',
+            'linked': '<link rel="license" href="./terms.txt">',
+            'notice': '<meta name="copyright" content="Original notice">',
+            'existing': '<meta name="blog:slug" content="existing"><meta name="blog:published" content="2021-01-01">',
+        }
+        for slug, tags in cases.items():
+            (self.workshop / f'{slug}.html').write_text(
+                f'<head><title>{slug}</title>{tags}</head><body>Demo</body>', encoding='utf-8')
+        self.run_script()
+        self.run_script('--check')
+        self.run_script('--update', 'existing')
+        for slug, tags in cases.items():
+            text = (self.workshop / f'{slug}.html').read_text(encoding='utf-8')
+            self.assertIn(tags, text)
+            if slug in ('guest', 'custom', 'notice'):
+                self.assertNotIn(tags + ' <!--', text)
+            if slug == 'own':
+                self.assertIn('name="author" content="4444hao"', text)
+                self.assertIn('Copyright © 2022 4444hao', text)
+                self.assertEqual(text.count('all-rights-reserved'), 1)
+            else:
+                self.assertNotIn('all-rights-reserved', text)
+                self.assertNotIn('Copyright ©', text)
+        rights = (self.dist / 'copyright/index.html').read_text(encoding='utf-8')
+        self.assertIn('THIRD_PARTY_NOTICES.md', rights)
+        for section in ('journal', 'workshop'):
+            self.assertIn('href="/copyright/"', (self.dist / section / 'index.html').read_text(encoding='utf-8'))
+        self.assertIn('/copyright/', (self.dist / 'sitemap.xml').read_text(encoding='utf-8'))
+
     def test_invalid_date_and_rollback(self):
         page = self.journal / 'broken.html'
         page.write_bytes(b'<head><title>Test</title><meta name="blog:published" content="2025-02-31"></head>')

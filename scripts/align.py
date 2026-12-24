@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
-from build import E, ROOT, TZ, Scan, build, discover
+from build import E, ROOT, SITE, TZ, Scan, build, discover
 
 
 def offset(text, position):
@@ -23,6 +23,9 @@ def offset(text, position):
 
 
 LABELS = {
+    'author': '作者',
+    'copyright': '仅限作者享有权利的原创部分',
+    'blog:license': '作品许可，独立授权请另附许可全文',
     'description': '列表简介，留空沿用栏目默认规则',
     'blog:cover': '封面路径，留空自动选择，none 隐藏',
     'blog:slug': '固定链接标识，发布后请保留',
@@ -107,7 +110,7 @@ def edit_head(entry, changes):
         title_end = original.index('>', offset(original, end)) + 1
         label(title_end + (0 if layout.head_start else len('<head>')), '列表标题和浏览器标签页标题')
     for name, description in LABELS.items():
-        if not registering and name not in changes:
+        if name not in changes and (not registering or name in ('author', 'copyright', 'blog:license')):
             continue
         if name not in changes and name not in scan.locations and name not in ('description', 'blog:cover'):
             continue
@@ -159,6 +162,18 @@ def plan(entries, update, now):
                 print(f"{path.relative_to(ROOT)}: 默认链接为 {entry['route']}，如需英文短链接，请在首次发布前填写 blog:slug。")
         if not scan.meta.get('blog:published', '').strip():
             fields['blog:published'] = entry['published'] or now
+        # Apply the site's default only on first registration, never on a date-only update.
+        meta = scan.meta
+        owner = SITE['author']
+        if (fields and not update and not scan.has_license_link
+                and not any(k in meta for k in ('copyright', 'rights', 'license', 'blog:license', 'dc.rights'))
+                and meta.get('author', owner).strip() == owner
+                and len(scan.locations.get('author', [])) <= 1):
+            year = (entry['published'] or now)[:4]
+            if 'author' not in meta:
+                fields['author'] = owner
+            fields['copyright'] = f'Copyright © {year} {owner}. All rights reserved for original contributions.'
+            fields['blog:license'] = 'all-rights-reserved'
         if update and entry['updated'] != now:
             fields['blog:updated'] = now
         if fields:
