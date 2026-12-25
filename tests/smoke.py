@@ -1,4 +1,4 @@
-import json, subprocess, shutil, tempfile, sys
+import json, os, subprocess, shutil, tempfile, sys
 from pathlib import Path
 from PIL import Image
 from html.parser import HTMLParser
@@ -6,8 +6,9 @@ from urllib.parse import urlsplit,unquote
 r=Path(__file__).resolve().parents[1]
 def data(root):
  return json.loads((root/'dist/index.json').read_text(encoding='utf-8'))
-def build(root,ok=True):
- p=subprocess.run([sys.executable,'-X','utf8','scripts/build.py'],cwd=root,capture_output=True,encoding='utf-8')
+def build(root,ok=True,analytics=False):
+ env=dict(os.environ,BLOG_ANALYTICS='1' if analytics else '0')
+ p=subprocess.run([sys.executable,'-X','utf8','scripts/build.py'],cwd=root,env=env,capture_output=True,encoding='utf-8')
  assert (p.returncode==0)==ok,(p.stdout,p.stderr);return p
 build(r)
 base=data(r)
@@ -51,6 +52,16 @@ with tempfile.TemporaryDirectory() as d:
  assert n['no-cover']['cover']==''
  assert (t/'dist/p/sample/index.html').read_text(encoding='utf-8')==raw
  assert all(n[x['slug']]['cover']==x['cover'] for x in base)
+ # Production injects exactly one beacon into each published page, preserving source files.
+ assert 'cloudflareinsights.com' not in home
+ build(t,analytics=True)
+ token=json.loads((t/'site.json').read_text(encoding='utf-8'))['cloudflare_web_analytics_token']
+ if token:
+  for route in ['/', '/journal/', '/workshop/', '/copyright/', *(item['route'] for item in n.values())]:
+   page=(t/'dist'/unquote(route.strip('/'))/'index.html').read_text(encoding='utf-8')
+   assert page.count('data-cf-beacon=')==1 and token in page, route
+  assert (w/'sample.html').read_text(encoding='utf-8')==raw
+  assert token not in (t/'dist/knowledge/index.html').read_text(encoding='utf-8')
  shutil.move(w/'sample.html',j/'sample.html');build(t);n2={n['slug']:n for n in data(t)};assert n2['sample']['category']=='journal' and n2['sample']['route']==n['sample']['route'];(j/'sample.html').unlink();build(t);assert not (t/'dist/p/sample').exists()
  (w/'bad.html').write_text('<html><head><title>Bad</title></head><body><img src="missing.png"></body></html>',encoding='utf-8');build(t,False);assert (t/'dist/p/demo/index.html').exists()
  (w/'bad.html').unlink();(j/'explicit.html').write_text(raw,encoding='utf-8');build(t,False)

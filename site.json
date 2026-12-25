@@ -3,6 +3,7 @@
   "author": "4444hao",
   "description": "走心旁白 · 数字工坊",
   "url": "https://4444hao.top",
+  "cloudflare_web_analytics_token": "411103d3d7654dc0bd84776f74f427dc",
   "github": "https://github.com/4444Hao",
   "categories": {
     "journal": {"title":"走心旁白","english":"Journal","path":"journal","description":"", "theme":"manga", "banner":"/assets/visual/journal/banner.webp", "sidebar":"/assets/visual/journal/sidebar.webp"},

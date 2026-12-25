@@ -26,6 +26,12 @@ TEMPLATE=Template((ROOT/'templates/page.html').read_text(encoding='utf-8'))
 HOME=Template((ROOT/'templates/home.html').read_text(encoding='utf-8'))
 E=lambda v:html.escape(str(v),quote=True)
 
+# Only the Pages deployment opts in. An empty site token disables collection.
+ANALYTICS_TOKEN = SITE.get('cloudflare_web_analytics_token', '') if os.getenv('BLOG_ANALYTICS') == '1' else ''
+BEACON_URL = 'https://static.cloudflareinsights.com/beacon.min.js'
+ANALYTICS_CSP = f" {BEACON_URL}; connect-src 'self' https://cloudflareinsights.com" if ANALYTICS_TOKEN else ''
+
+
 def stamp(s):
     if not s:return None
     d=datetime.fromisoformat(s)
@@ -213,7 +219,7 @@ def page(title,body,path,current='',description=''):
     links=[(k,v['title'],'/'+v['path']+'/') for k,v in CATS.items()]
     if current=='all':current='journal-archive' 
     nav=''.join(f'<a href="{E(href)}"'+(' aria-current="page"' if k==current or (k=='journal' and current=='journal-archive') else '')+f'>{E(label)}</a>' for k,label,href in links)
-    return TEMPLATE.substitute(title=E(f'{title} · {SITE["title"]}' if title else SITE['title']),description=E(description or SITE['description']),canonical=E(ORIGIN+path),brand=E(SITE['title']),nav=nav,body=body,github=E(SITE['github']),theme=E(CATS.get(current,{}).get('theme','manga')),section=E(current))
+    return TEMPLATE.substitute(analytics_csp=ANALYTICS_CSP, title=E(f'{title} · {SITE["title"]}' if title else SITE['title']),description=E(description or SITE['description']),canonical=E(ORIGIN+path),brand=E(SITE['title']),nav=nav,body=body,github=E(SITE['github']),theme=E(CATS.get(current,{}).get('theme','manga')),section=E(current))
 
 def write(out,path,content):
     target=out/path.lstrip('/');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(content,encoding='utf-8')
@@ -346,6 +352,49 @@ def check_resources(out,entries):
             if not target.is_file():errors.append(f'{n["source"].relative_to(ROOT)}: {ref}')
     if errors:raise ValueError('缺少本地 HTML 资源（多文件内容请使用网页包）:\n'+'\n'.join(errors))
 
+class BeaconPlacement(HTMLParser):
+    """Find the actual closing tag without rewriting scripts or serializing markup."""
+    body_end = html_end = None
+    installed = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'script' and (dict(attrs).get('src') or '').split('?')[0] == BEACON_URL:
+            self.installed = True
+
+    def handle_endtag(self, tag):
+        if tag == 'body':
+            self.body_end = self.getpos()
+        elif tag == 'html':
+            self.html_end = self.getpos()
+
+
+def add_web_analytics(out, paths):
+    if not re.fullmatch(r'[0-9a-fA-F]{32}', ANALYTICS_TOKEN):
+        raise ValueError('Cloudflare Web Analytics 站点标识格式错误')
+    # Catalog filtering and pagination change the URL within the same document.
+    config = json.dumps({'token': ANALYTICS_TOKEN, 'spa': False})
+    snippet = f"""<script type="module" src="{BEACON_URL}" data-cf-beacon='{config}'></script>"""
+    # Only published entry points, excluding redirects and package internals.
+    for route in paths:
+        path = out / unquote(route).lstrip('/') / 'index.html'
+        text = path.read_bytes().decode('utf-8')
+        placement = BeaconPlacement()
+        placement.feed(text)
+        placement.close()
+        if placement.installed:
+            continue
+        position = placement.body_end or placement.html_end
+        if position:
+            line, column = position
+            lines = text.split('\n', line - 1)
+            tail = lines[-1]
+            lines[-1] = tail[:column] + snippet + tail[column:]
+            text = '\n'.join(lines)
+        else:
+            text += snippet
+        path.write_bytes(text.encode('utf-8'))
+
+
 def build():
     entries=discover(); dest=ROOT/'dist'
     if dest.is_symlink():raise ValueError('dist 不可为符号链接')
@@ -358,7 +407,7 @@ def build():
             if target.exists():raise ValueError(f'输出路径冲突: {n["route"]}')
             if n['item'].is_dir():shutil.copytree(n['item'],target,ignore=shutil.ignore_patterns('.git','.gitkeep','__pycache__','.DS_Store','Thumbs.db'))
             else:target.mkdir(parents=True);shutil.copyfile(n['source'],target/'index.html')
-            # Keep arbitrary new HTML byte-identical. Only migrated legacy gets host-specific canonical.
+            # Only migrated legacy gets a host-specific canonical before publishing.
             if n['legacy']:
                 f=target/'index.html'; raw=f.read_text(encoding='utf-8'); raw=raw.replace('>个人数字空间</a>','>4444hao</a>').replace('<a href="/all/">归档</a></nav><article','<a href="/workshop/">数字工坊</a></nav><article').replace('</head>',f'<link rel="canonical" href="{E(ORIGIN+n["route"])}"></head>',1);f.write_text(raw,encoding='utf-8')
             paths.append(n['route'])
@@ -391,6 +440,8 @@ def build():
         for p in paths:ET.SubElement(ET.SubElement(s,'url'),'loc').text=ORIGIN+p
         write(out,'sitemap.xml',ET.tostring(s,encoding='unicode',xml_declaration=True));write(out,'robots.txt',f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
         check_resources(out,entries)
+        if ANALYTICS_TOKEN:
+            add_web_analytics(out, paths)
         for ref in [*SITE['home'].values(),*(c.get(k) for c in CATS.values() for k in ('banner','sidebar'))]:
             if ref and (not ref.startswith('/assets/') or not (out/ref.lstrip('/')).is_file()):raise ValueError(f'站点艺术素材不存在: {ref}')
         # Publish only after complete validation; prior local dist survives validation failures.
