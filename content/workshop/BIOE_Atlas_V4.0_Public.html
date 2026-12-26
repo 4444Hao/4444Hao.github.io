@@ -146,6 +146,10 @@ html:has(.pdf-open){scroll-padding-top:calc(var(--sheet-h) + 60px)}
 .contrast4 td .gap4{width:100%;min-height:40px}
 @media(max-width:560px){.row4{grid-template-columns:1fr;gap:3px}.levels4 button{padding:5px 8px}.sheet4 .row4>button{text-align:left}}
 @media print{.levels4,.jump4{display:none}.gap4:not(.seen4)>span{visibility:visible}.gap4:not(.seen4):after{content:none}.sheet4{break-inside:avoid}}
+
+header .workshop-back{flex:none;display:inline-block;min-width:32px;line-height:32px;text-align:center;white-space:nowrap;color:inherit;text-decoration:none;font-size:14px;font-weight:600}
+@media(max-width:760px){header .workshop-back{font-size:20px}header .workshop-back span{display:none}}
+@media(min-width:761px) and (max-width:850px){header.top{padding-inline:10px;gap:6px}header .tool{padding-inline:7px}}
 </style>
   <meta name="author" content="4444hao"> <!-- 作者 -->
   <meta name="copyright" content="Copyright © 2026 4444hao. All rights reserved for original contributions."> <!-- 仅限作者享有权利的原创部分 -->
@@ -158,7 +162,7 @@ html:has(.pdf-open){scroll-padding-top:calc(var(--sheet-h) + 60px)}
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark" aria-hidden="true">◉</div><div><b>BIOE Atlas</b><small>生物电子学基础 · V4.0</small></div></div><nav id="nav" aria-label="复习导航"></nav><div class="side-foot"><div id="sideProgress">知识掌握进度</div><div class="bar" aria-label="掌握进度"><i id="sideBar" style="width:0"></i></div><div style="margin-top:10px">公开学习版 · 无原始课件</div></div></aside><div class="scrim" id="scrim"></div>
-<div class="workspace"><header class="top"><button class="tool menu" id="menuBtn" aria-label="打开导航">☰</button><button class="tool" id="homeBtn" title="返回知识地图">⌂ <span class="hide-mobile">地图</span></button><div id="crumb" class="crumb">知识地图</div><span class="edition public">PUBLIC · 自主整理</span><div class="toolbar"><button class="tool" id="searchBtn" title="全局搜索 / Ctrl+K">⌕ 搜索</button><button class="tool" id="fontBtn" title="调整字号">A±</button><button class="tool" id="themeBtn" title="切换主题">◐</button><button class="tool" data-page="1" data-range="1" title="打开课件参照">课件</button><button class="tool hide-mobile" id="prefsBtn" title="学习数据管理">数据</button></div></header><main id="main" tabindex="-1"></main></div>
+<div class="workspace"><header class="top"><a class="workshop-back" href="/workshop/" title="返回数字工坊" aria-label="返回数字工坊" referrerpolicy="same-origin">←<span> 工坊</span></a><button class="tool menu" id="menuBtn" aria-label="打开导航">☰</button><button class="tool" id="homeBtn" title="返回知识地图">⌂ <span class="hide-mobile">地图</span></button><div id="crumb" class="crumb">知识地图</div><span class="edition public">PUBLIC · 自主整理</span><div class="toolbar"><button class="tool" id="searchBtn" title="全局搜索 / Ctrl+K">⌕ 搜索</button><button class="tool" id="fontBtn" title="调整字号">A±</button><button class="tool" id="themeBtn" title="切换主题">◐</button><button class="tool" data-page="1" data-range="1" title="打开课件参照">课件</button><button class="tool hide-mobile" id="prefsBtn" title="学习数据管理">数据</button></div></header><main id="main" tabindex="-1"></main></div>
 </div>
 <aside id="sourcePanel" class="source-panel" hidden aria-label="本地课件">
 <div class="readerbar">
