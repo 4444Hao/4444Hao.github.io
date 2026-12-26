@@ -101,6 +101,51 @@ html:has(.pdf-open){scroll-padding-top:calc(var(--sheet-h) + 60px)}
 }
 @media(max-width:365px){#pdfMinus,#pdfPlus{display:none}}
 }
+@media screen{
+#sourcePanel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+#sourcePanel>.readerbar{grid-row:1}
+#sourcePanel>#pdfStatus{grid-row:2}
+#sourcePanel>#pdfViewport{grid-row:3;min-height:0;min-width:0;overflow:auto}
+#sourcePanel>#pdfRange{grid-row:4;min-width:0}
+#sourcePanel>#pdfGrip{position:absolute;cursor:col-resize;user-select:none}
+#pdfStatus button{margin-left:8px;min-height:32px}
+#pdfStatus:has(button){position:absolute;top:56px;left:8px;right:8px;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+@media(orientation:portrait),(max-width:840px){
+#sourcePanel>#pdfGrip{cursor:row-resize}
+#sourcePanel:not(.focused){height:var(--offset);padding-bottom:22px}
+}
+@media(max-width:1000px) and (orientation:landscape){
+.readerbar{gap:2px;padding-inline:5px}
+.readerbar button{min-width:34px;padding-inline:5px}
+}
+}
+.sheet4{margin:14px 0;padding:clamp(12px,2vw,23px);background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow-wrap:anywhere;min-width:0}
+.sheet4 h2{font-size:1.12rem;color:var(--accent);margin:4px 0 10px;line-height:1.5}
+.sheet4 .eq-head{font-size:1rem;flex-wrap:wrap;gap:6px}
+.sheet4 .eq-head button{flex-shrink:0}
+.row4{display:grid;grid-template-columns:minmax(95px,23%) minmax(0,1fr);align-items:start;gap:14px;padding:10px 0;border-top:1px solid var(--line);line-height:1.62}
+.row4>b,.row4 strong{color:var(--accent)}
+.row4 small,.sheet4 small{display:block;color:var(--muted);margin-top:4px}
+.trap4{background:var(--soft);padding:10px 12px;border-radius:8px;margin-top:8px}
+.trap4 b{color:var(--warn)}
+.levels4,.jump4,.checks4{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.levels4 button,.jump4 button,.sheet4 button{min-height:40px}
+.levels4 [aria-pressed=true],.contrast4 [aria-pressed=true]{background:var(--accent);color:var(--panel)}
+.sheet4 details{border-top:1px solid var(--line);padding:9px 0}
+.sheet4 summary{cursor:pointer;font-weight:600;padding:5px 0;color:var(--accent)}
+.checks4 label{background:var(--soft);border-radius:7px;padding:9px;cursor:pointer;flex:1 1 225px}
+.checks4 input{accent-color:var(--accent);width:17px;height:17px;vertical-align:middle}
+.sheet4 .gap4{position:relative;max-width:100%;font:inherit;line-height:1.5;text-align:left;vertical-align:middle;padding:3px 8px;background:var(--accent2);border:1px dashed var(--accent);min-width:4em;min-height:34px;overflow-wrap:anywhere}
+.gap4:not(.seen4)>span{visibility:hidden}
+.gap4:not(.seen4):after{content:'•••';position:absolute;inset:0;display:grid;place-items:center;color:var(--accent);letter-spacing:3px}
+.sheet4 .gap4.seen4{background:transparent;border-color:transparent}
+.contrast4 table{min-width:0;table-layout:auto;width:100%;font-size:.92rem}
+.contrast4 td,.contrast4 th{padding:6px;min-width:105px}
+.contrast4 th button{width:100%;text-align:left;font-weight:650}
+.contrast4 th span{font-size:.73rem;opacity:.8}
+.contrast4 td .gap4{width:100%;min-height:40px}
+@media(max-width:560px){.row4{grid-template-columns:1fr;gap:3px}.levels4 button{padding:5px 8px}.sheet4 .row4>button{text-align:left}}
+@media print{.levels4,.jump4{display:none}.gap4:not(.seen4)>span{visibility:visible}.gap4:not(.seen4):after{content:none}.sheet4{break-inside:avoid}}
 </style>
   <meta name="author" content="4444hao"> <!-- 作者 -->
   <meta name="copyright" content="Copyright © 2026 4444hao. All rights reserved for original contributions."> <!-- 仅限作者享有权利的原创部分 -->
@@ -112,7 +157,7 @@ html:has(.pdf-open){scroll-padding-top:calc(var(--sheet-h) + 60px)}
 </head>
 <body>
 <div class="shell">
-<aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark" aria-hidden="true">◉</div><div><b>BIOE Atlas</b><small>生物电子学基础 · V3.1</small></div></div><nav id="nav" aria-label="复习导航"></nav><div class="side-foot"><div id="sideProgress">知识掌握进度</div><div class="bar" aria-label="掌握进度"><i id="sideBar" style="width:0"></i></div><div style="margin-top:10px">公开学习版 · 无原始课件</div></div></aside><div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark" aria-hidden="true">◉</div><div><b>BIOE Atlas</b><small>生物电子学基础 · V4.0</small></div></div><nav id="nav" aria-label="复习导航"></nav><div class="side-foot"><div id="sideProgress">知识掌握进度</div><div class="bar" aria-label="掌握进度"><i id="sideBar" style="width:0"></i></div><div style="margin-top:10px">公开学习版 · 无原始课件</div></div></aside><div class="scrim" id="scrim"></div>
 <div class="workspace"><header class="top"><button class="tool menu" id="menuBtn" aria-label="打开导航">☰</button><button class="tool" id="homeBtn" title="返回知识地图">⌂ <span class="hide-mobile">地图</span></button><div id="crumb" class="crumb">知识地图</div><span class="edition public">PUBLIC · 自主整理</span><div class="toolbar"><button class="tool" id="searchBtn" title="全局搜索 / Ctrl+K">⌕ 搜索</button><button class="tool" id="fontBtn" title="调整字号">A±</button><button class="tool" id="themeBtn" title="切换主题">◐</button><button class="tool" data-page="1" data-range="1" title="打开课件参照">课件</button><button class="tool hide-mobile" id="prefsBtn" title="学习数据管理">数据</button></div></header><main id="main" tabindex="-1"></main></div>
 </div>
 <aside id="sourcePanel" class="source-panel" hidden aria-label="本地课件">
@@ -166,12 +211,12 @@ function markCount(){return ALL.filter(c=>state.marks[c.id]===2).length}
 function updateProgress(){const n=markCount();$('#sideProgress').textContent='已掌握 '+n+' / '+ALL.length+' 知识点';$('#sideBar').style.width=(100*n/ALL.length)+'%';const x=$('#homeMaster');if(x)x.textContent=n+'/'+ALL.length;const bar=$('#homeBar');if(bar)bar.style.width=(100*n/ALL.length)+'%';for(const el of $$('[data-block-progress]')){const b=D.blocks.find(i=>i.id===el.dataset.blockProgress);if(b)el.textContent=b.cards.filter(c=>state.marks[c.id]===2).length+'/'+b.cards.length}}
 function go(r,target){focusTarget=target||'';if(location.hash==='#'+r){render();return}location.hash=r}
 function closeMenu(){sid.classList.remove('open');scrim.classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
-function buildNav(){const links=[['home','⌂','全局知识地图'],['homework','▣',D.edition==='private'?'课堂作业原题':'作业知识专项'],['formulas','∑','公式与计算'],['compare','≋','对比辨析'],['labs','◈','交互实验'],['quiz','◉','主动回忆'],['sprint','⚡','考前冲刺'],['progress','▤','学习进度']];nav.innerHTML=links.map(([r,i,t])=>'<button data-go="'+r+'"><span class="nav-icon">'+i+'</span>'+t+'</button>').join('')+'<div class="side-label">知识块</div>'+D.blocks.map(b=>'<button data-go="'+b.id+'"><span class="num">'+String(b.n).padStart(2,'0')+'</span><span>'+E(b.title)+'</span></button>').join('')+'<div class="side-label">课件参照</div><button data-page="1" data-range="1"><span class="nav-icon">▧</span>'+ (D.edition==='private'?'内嵌课件 · 223页':'关联本地课件')+'</button>'}
+function buildNav(){const links=[['home','⌂','全局知识地图'],['homework','▣',D.edition==='private'?'课堂作业原题':'六大课堂专项'],['formulas','∑','公式与计算'],['compare','≋','易混淆总表'],['labs','◈','交互实验'],['quiz','◉','主动回忆'],['sprint','⚡','考前最后一遍'],['progress','▤','学习进度']];nav.innerHTML=links.map(([r,i,t])=>'<button data-go="'+r+'"><span class="nav-icon">'+i+'</span>'+t+'</button>').join('')+'<div class="side-label">知识块</div>'+D.blocks.map(b=>'<button data-go="'+b.id+'"><span class="num">'+String(b.n).padStart(2,'0')+'</span><span>'+E(b.title)+'</span></button>').join('')+'<div class="side-label">课件参照</div><button data-page="1" data-range="1"><span class="nav-icon">▧</span>'+ (D.edition==='private'?'内嵌课件 · 223页':'关联本地课件')+'</button>'}
 function tag(s){return '<span class="tag '+E(s)+'">'+({'S':'作业重点','A':'核心','B':'理解'}[s]||s)+'</span>'}
 function pageHead(title,desc,action=''){return '<div class="pagehead"><div><h1>'+E(title)+'</h1><p>'+E(desc)+'</p></div>'+action+'</div>'}
 function foot(){return '<footer class="foot"><div>'+E(D.notice)+'</div><div style="margin-top:7px">非官方、非商业学习资料；原理与计算用于课程复习，不能代替临床判断。页码均指本次223页复习版PDF。<br>学习进度仅存于当前浏览器；可在“学习进度”导出备份。</div><div class="actions backtop"><button data-go="home">返回知识地图</button><button data-action="top">回到顶部 ↑</button>'+((document.referrer&&sameOriginRef())?'<button data-action="return">返回来源页面</button>':'')+'</div></footer>'}
 function sameOriginRef(){try{return location.protocol!=='file:'&&new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname!==location.pathname}catch{return false}}
-function setCrumb(t){$('#crumb').textContent=t;document.title='BIOE Atlas V3.1 · '+t}
+function setCrumb(t){$('#crumb').textContent=t;document.title='BIOE Atlas V4.0 · '+t}
 function routeTitle(b){return (b.n<10?'0':'')+b.n+' · '+b.title}
 function drawHero(){const cv=$('#heroCanvas');if(!cv)return;const c=cv.getContext('2d');c.clearRect(0,0,640,400);const line='#2a7765';c.fillStyle='#c8dfd2';c.beginPath();c.arc(365,200,152,0,Math.PI*2);c.fill();c.fillStyle='#deeee4';c.beginPath();c.arc(365,200,116,0,Math.PI*2);c.fill();let pts=[[330,108],[415,122],[451,193],[416,267],[321,277],[270,198],[348,184],[390,211]];
 for(let i=0;i<pts.length;i++){const [x,y]=pts[i];for(let j=i+1;j<pts.length;j++){const [a,b]=pts[j];if(Math.hypot(x-a,y-b)<112){c.strokeStyle='#91bdab';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}}c.fillStyle=i===6?'#d89e52':'#498f79';c.beginPath();c.arc(x,y,i===6?15:10,0,Math.PI*2);c.fill()}
@@ -180,14 +225,9 @@ ray(50,184,326,184,'#d79d4d');ray(350,169,476,65,'#c28c48');ray(373,207,562,242,
 function states(id,kind='marks'){const m=state[kind][id];return '<div class="states" data-status="'+E(id)+'" data-kind="'+kind+'"><span class="meta">掌握程度</span>'+[[0,'未掌握'],[1,'模糊'],[2,'已掌握']].map(([v,t])=>'<button data-mark="'+E(id)+'" data-kind="'+kind+'" data-value="'+v+'" class="'+(m===v?'on':'')+'" aria-pressed="'+(m===v)+'">'+t+'</button>').join('')+'</div>'}
 function knowledgeCard(c,sprint=false){const key=c.id+(sprint?'s':'');return '<article class="card" id="'+c.id+'"><div class="card-header"><h3>'+E(c.title)+'</h3><div class="card-head-meta">'+tag(c.priority)+src(c.page)+'</div></div>'+(!sprint?'<p>'+E(c.ex)+'</p>':'')+'<div class="answer" id="ans-'+key+'"><b>考试表达</b>'+E(c.answer)+'</div><p class="trap"><strong>辨析：</strong>'+E(c.trap)+'</p>'+states(c.id)+'</article>'}
 function itemQ(q,isHW){return '<article class="card" id="'+q.id+'"><div class="card-header"><h3>'+E(q.title)+'</h3><div class="card-head-meta">'+(isHW?tag('S'):'<span class="tag A">例题</span>')+src(q.page)+'</div></div><div class="question">'+E(q.prompt)+'</div><div class="actions" style="margin-top:13px"><button class="primary" data-reveal="'+q.id+'" aria-expanded="'+answerOpen.has(q.id)+'">'+(answerOpen.has(q.id)?'隐藏答案':'查看答题步骤 / 答案')+'</button><button data-go="b'+String(q.block).padStart(2,'0')+'">关联知识块 ↗</button></div><div class="answer reveal-answer" id="reveal-'+q.id+'" '+(answerOpen.has(q.id)?'':'hidden')+'><b>'+(isHW?'参考答题':'解题过程')+'</b>'+E(q.answer)+(q.points?'<div class="point-list">'+q.points.map(x=>'<span>'+E(x)+'</span>').join('')+'</div>':'')+'</div>'+(isHW?states(q.id,'hw'):'')+'</article>'}
-function homework(){return pageHead(D.edition==='private'?'课堂作业原题专项':'课堂重点 · 独立练习','6个独立作业专题 · P60/P88重复题合并 · 第6题为用户确认的课堂比较知识')+
- '<div class="notice"><strong>复习优先级 S</strong>'+(D.edition==='private'?'原题用于个人复习；答案为独立整理，非老师官方答案。':'依据老师曾强调的知识独立改写题干；不包含课件原题全文。答题提示为自主整理。')+'</div><div class="actions" style="margin:0 0 14px"><button data-action="allhw">展开/隐藏全部答案</button><button data-link="homework/h6" class="primary">直达CT与光声题</button></div><div class="cards">'+D.assignments.map(q=>itemQ(q,true)).join('')+'</div>'}
 function formulaPage(){const fs=D.formulas.filter(f=>formulaFilter==='all'||f[0]===formulaFilter);const ex=D.examples.filter(f=>formulaFilter==='all'||String(f.block)===formulaFilter);
 return pageHead('公式与计算中心','符号、单位、适用条件与例题一体化')+
  '<div class="notice"><strong>注意对数与单位体系</strong>十进制吸光度A与自然指数吸收系数之间相差ln(10)；所有长度、浓度与热学参数需按公式统一单位。</div><div class="filterbar"><label for="formulaFilter" class="meta">公式专题</label><select id="formulaFilter"><option value="all">全部专题</option>'+[3,5,6,8,9,12].map(n=>'<option value="'+n+'">'+E(D.blocks[n-1].title)+'</option>').join('')+'</select><span class="meta">'+fs.length+'条公式 / '+ex.length+'个例题</span></div><div class="formula-grid">'+fs.map((f)=>'<article class="card formula-card" id="formula-'+D.formulas.indexOf(f)+'"><div class="card-header"><h3>'+E(f[1])+'</h3>'+src(f[5])+'</div><div class="formula">'+E(f[2])+'</div><p><b>参数：</b>'+E(f[3])+'</p><p class="meta"><b>条件：</b>'+E(f[4])+'</p></article>').join('')+'</div><div class="section-title"><h2>逐步计算例题</h2></div><div class="cards">'+ex.map(q=>itemQ(q,false)).join('')+'</div>'}
-function comparePage(){return pageHead('对比辨析中心','九组横向对比；重点练习用相同的维度回答相似概念')+D.comparisons.map((t,i)=>'<article class="panel compare" id="compare-'+i+'"><h2>'+E(t.title)+'</h2><div class="table-wrap"><table><thead><tr>'+t.cols.map(a=>'<th scope="col">'+E(a)+'</th>').join('')+'</tr></thead><tbody>'+t.rows.map(row=>'<tr>'+row.map((a,j)=>j===0?'<td>'+E(a)+'</td>':'<td>'+E(a)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></article>').join('')}
-function sprintPage(){const focus=ALL.filter(c=>c.priority==='S'||['b05-01','b05-02','b05-04','b06-01','b06-04','b08-01','b08-03','b08-04','b09-02','b09-03','b09-04','b09-05','b10-02','b10-03','b10-05','b11-01','b11-03','b11-04','b12-02','b12-04','b12-06'].includes(c.id));return pageHead('考前冲刺','建议顺序：课堂作业 → 核心辨析 → 计算公式 → 主动回忆','<button class="primary" data-prep="all">进入回忆训练</button>')+
- '<div class="notice"><strong>特别提醒</strong>优先回忆CT与光声比较、组织窗口、吸收截面、吸光系数计算、探针设计。其余条目为依据课件整理的重点，并非老师确认的考题。</div><div class="section-title"><h2>第一轮 · 作业重点</h2><button data-go="homework">全部习题</button></div><div class="grid">'+D.assignments.map(q=>'<article class="tile"><div class="card-head-meta">'+tag('S')+src(q.page)+'</div><h3>'+E(q.title)+'</h3><p>'+E(q.points.join(' / '))+'</p><button data-link="homework/'+q.id+ '">自测 →</button></article>').join('')+'</div><div class="section-title"><h2>第二轮 · 核心表述</h2><small>'+focus.length+'个精选知识点</small></div><div class="cards">'+focus.map(c=>knowledgeCard(c,true)).join('')+'</div>'}
 function progressPage(){const m=markCount(),f=ALL.filter(c=>state.marks[c.id]===1).length,u=ALL.filter(c=>state.marks[c.id]===0).length;return pageHead('学习进度与数据','通过知识点、作业和选择题的状态管理复习节奏')+
  (storeOK?'':'<div class="notice warn">当前浏览器限制本地存储，请在离开前手动导出数据。</div>')+
  '<div class="stats"><div class="stat"><b>'+m+'</b><span>已掌握</span></div><div class="stat"><b>'+f+'</b><span>模糊</span></div><div class="stat"><b>'+u+'</b><span>未掌握</span></div><div class="stat"><b>'+(ALL.length-m-f-u)+'</b><span>未标记</span></div></div><div class="panel"><h2 style="margin-top:0;font-size:1.15rem">各知识块掌握度</h2>'+D.blocks.map(b=>{const n=b.cards.filter(c=>state.marks[c.id]===2).length;return '<div style="margin:14px 0"><div class="list-heading"><button class="flat" data-go="'+b.id+'">'+E(routeTitle(b))+'</button><span class="meta">'+n+'/'+b.cards.length+'</span></div><div class="bar"><i style="width:'+n/b.cards.length*100+'%"></i></div></div>'}).join('')+'</div><div class="section-title"><h2>复习薄弱项</h2></div><div class="panel"><p>课堂专项已掌握 '+Object.values(state.hw).filter(v=>v===2).length+'/'+D.assignments.length+'，选择题最近答对 '+Object.values(state.mc).filter(v=>v===2).length+'/'+D.mc.length+'。</p><div class="actions"><button class="primary" data-weak>复习模糊/未掌握/未标记</button><button data-go="homework">课堂作业</button></div></div><div class="section-title"><h2>本地备份与迁移</h2></div><div class="panel"><p class="meta">两版分别保存，导出文件只包含进度状态、设置与ID，不包含PDF或知识内容。导入可在两版之间迁移。</p><div class="actions"><button data-action="export">导出进度 JSON</button><button data-action="import">导入进度</button><input type="file" id="importFile" accept=".json,application/json" hidden><button class="danger" data-action="reset">清空进度</button></div></div>'}
@@ -223,11 +263,11 @@ function render(){
  if(!['home','homework','formulas','compare','labs','quiz','sprint','progress',...D.blocks.map(b=>b.id)].includes(r))r='home';
  const prior=route;route=r;const b=D.blocks.find(b=>b.id===r);if(b&&prior!==r)blockFilter='all';const f={'home':home,'homework':homework,'formulas':formulaPage,'compare':comparePage,'labs':labsPage,'quiz':quizPage,'sprint':sprintPage,'progress':progressPage};
  const y=window.scrollY;main.innerHTML=(b?blockPage(b):f[r]())+foot();
- const title=b?routeTitle(b):({home:'全局知识地图',homework:'课堂专项',formulas:'公式与计算',compare:'对比辨析',labs:'交互实验室',quiz:'主动回忆',sprint:'考前冲刺',progress:'学习进度',source:'私人课件查阅'}[r]);setCrumb(title);
+ const title=b?routeTitle(b):({home:'全局知识地图',homework:'课堂专项',formulas:'公式与计算',compare:'易混淆总表',labs:'交互实验室',quiz:'主动回忆',sprint:'考前最后一遍',progress:'学习进度',source:'私人课件查阅'}[r]);setCrumb(title);
  if(b){state.last=b.id;save()}if(!$('#sourcePanel').hidden)requestAnimationFrame(rememberAnchor);
  if(r==='formulas')$('#formulaFilter').value=formulaFilter;
  if(r==='quiz'){$('#quizScope').value=quizScope;$('#quizOnly').value=quizOnly}
- if(r==='labs'||(b&&studyMode!=='sprint'&&Labs.some(l=>l.block===b.n)))drawLab();
+ if(r==='labs'||(b&&studyMode!=='overview'&&studyMode!=='sprint'&&Labs.some(l=>l.block===b.n)))drawLab();
  $$('#nav [data-go]').forEach(el=>{el.classList.toggle('active',el.dataset.go===r);if(el.dataset.go===r)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  updateProgress();closeMenu();if(focusTarget){const el=document.getElementById(focusTarget);if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),35);focusTarget=''}else if(prior!==r)scrollTo(0,0);else scrollTo(0,y)
 }
@@ -289,7 +329,7 @@ function search(q){const str=q.trim().toLowerCase();const tokens=str.split(/\s+/
  D.formulas.forEach((f,i)=>{if(match(f[5],f[1],f[2],f[3],f[4]))hits.push({r:'formulas',id:'formula-'+i,t:f[1],s:'公式 · P'+f[5]})});
  for(const q of D.assignments)if(match(q.page,q.title,q.prompt,q.answer))hits.unshift({r:'homework',id:q.id,t:q.title,s:'课堂专项 · P'+q.page});
  for(const q of D.examples)if(match(q.page,q.title,q.prompt,q.answer))hits.push({r:'formulas',id:q.id,t:q.title,s:'计算例题 · P'+q.page});
- D.comparisons.forEach((q,i)=>{if(has(q.title,JSON.stringify(q.rows)))hits.push({r:'compare',id:'compare-'+i,t:q.title,s:'对比辨析'})});
+ D.comparisons.forEach((q,i)=>{if(has(q.title,JSON.stringify(q.rows)))hits.push({r:'compare',id:'compare-'+i,t:q.title,s:'易混淆总表'})});
  $('#searchResults').innerHTML='<div class="meta">'+hits.length+'个匹配结果'+(hits.length>60?' · 显示前60个':'')+'</div>'+(hits.length?hits.slice(0,60).map(h=>'<button class="search-result" data-link="'+E(h.r+(h.id?'/'+h.id:''))+'"><strong>'+E(h.t)+'</strong><span>'+E(h.s)+'</span></button>').join(''):'<div class="empty">未找到匹配内容。尝试更短的关键词。</div>')
 }
 function openSearch(){$('#searchDialog').hidden=false;$('#searchInput').value='';search('');setTimeout(()=>$('#searchInput').focus(),10)}
@@ -299,10 +339,17 @@ function toggleReveal(id){const el=$('#reveal-'+id);if(!el)return;if(answerOpen.
 function downloadJson(){const blob=new Blob([JSON.stringify({app:'BIOE Atlas V2.0',marks:state.marks,hw:state.hw,mc:state.mc,theme:state.theme,font:state.font,last:state.last},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='BIOE_Atlas_progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('已准备进度文件')}
 document.addEventListener('click',e=>{
  const a=e.target.closest('button');if(!a)return;
- if(a.dataset.go){go(a.dataset.go);return}
+ if(a.dataset.jump4){document.getElementById(a.dataset.jump4)?.scrollIntoView({block:'start'});return}
+ if(a.dataset.over4){studyMode='overview';level=0;go(a.dataset.over4);return}
+ if(a.dataset.level!==undefined){level=Number(a.dataset.level);render();return}
+ if(a.hasAttribute('data-gap')){reveal4(a,!a.classList.contains('seen4'));return}
+ if(a.hasAttribute('data-allgap')){const list=$$('.sheet4 .gap4'),on=list.some(x=>!x.classList.contains('seen4'));list.forEach(x=>reveal4(x,on));a.textContent=on?'重新遮盖':'全部揭示';return}
+ if(a.dataset.col4!==undefined){col4(a.closest('section'),a.dataset.col4,a.getAttribute('aria-pressed')!=='true');return}
+ if(a.hasAttribute('data-reset4')){const sec=a.closest('section');sec.querySelectorAll('[data-col4]').forEach(x=>col4(sec,x.dataset.col4,false));return}
+ if(a.dataset.go){if(a.dataset.go.startsWith('b')&&!route.startsWith('b'))studyMode='overview';go(a.dataset.go);return}
  if(a.dataset.link){const [r,id]=a.dataset.link.split('/');if(r==='formulas')formulaFilter='all';if(r.startsWith('b')){blockFilter='all';if(id)studyMode='understand';}if(!$('#searchDialog').hidden)closeSearch();go(r,id);return}
  if(a.dataset.page){closeMenu();const general=a.closest('header,nav')||a.textContent==='打开课件面板';if(general){const b=D.blocks.find(x=>x.id===route);const r=lastPaint?pdfRange:(b?.pages||'1');openSource(lastPaint?pdfPage:rangePages(r)[0],r)}else openSource(Number(a.dataset.page),a.dataset.range||a.dataset.page);return}
- if(a.dataset.mode){studyMode=a.dataset.mode;render();return}
+ if(a.dataset.mode){studyMode=a.dataset.mode;render();if(a.dataset.mode==='memory')$('.study-controls')?.scrollIntoView({block:'start'});return}
  if(a.hasAttribute('data-conceal')){concealed=!concealed;render();return}
  if(a.hasAttribute('data-mask')){if(concealed){a.classList.toggle('shown');a.setAttribute('aria-pressed',String(a.classList.contains('shown')))}return}
  if(a.dataset.reveal){toggleReveal(a.dataset.reveal);return}
@@ -330,7 +377,7 @@ $('#searchDialog').addEventListener('click',e=>{if(e.target===$('#searchDialog')
 window.addEventListener('hashchange',render);
 window.addEventListener('DOMContentLoaded',()=>{theme();setupSource();buildNav();render()});
 
-let studyMode='memory', concealed=false;
+let studyMode='overview', concealed=false;
 const mask=(s)=>'<button class="maskable" data-mask aria-label="点击显示或遮住知识点"><span class="mask-answer">'+E(s)+'</span></button>';
 const section=(t,body)=>'<section class="map-sheet"><h2>'+E(t)+'</h2>'+body+'</section>';
 const flow=(items)=>'<div class="map-flow">'+items.map(([a,b],i)=> (i?'<span class="flow-arrow" aria-hidden="true">→</span>':'')+'<div class="flow-node"><b>'+E(a)+'</b>'+mask(b)+'</div>').join('')+'</div>';
@@ -356,14 +403,141 @@ function mapFor(b){
 function src(p){let n=String(p).match(/\d+/)?.[0];return n?'<button class="source-link" data-page="'+n+'" data-range="'+E(p)+'" title="在当前知识块旁查看课件对应页">P'+E(p)+' ↗</button>':''}
 function home(){
 const tile=(n,hint)=>{let b=D.blocks[n-1];return '<button class="map-tile" data-go="'+b.id+'"><span class="map-num">'+String(n).padStart(2,'0')+'</span><span><b>'+E(b.title)+'</b><small>'+E(hint)+'</small></span><small class="map-progress" data-block-progress="'+b.id+'"></small></button>'};
-return '<div class="map-home"><div class="home-title"><div><h1>生物电子学 · 复习地图</h1><p>按机制理解，按结构记忆，按课堂作业检验。</p></div><button class="primary" data-go="'+(D.blocks.some(b=>b.id===state.last)?state.last:'b01')+'">继续复习 →</button></div><div class="home-tools"><button data-go="homework">课堂专项</button><button data-go="formulas">公式计算</button><button data-go="compare">对比辨析</button><button data-go="sprint">考前冲刺</button><button data-go="quiz">主动回忆</button></div><div class="home-progress"><span>已掌握 <b id="homeMaster">'+markCount()+'/'+ALL.length+'</b></span><div class="bar"><i id="homeBar"></i></div></div><div class="map-path"><h2>学科入口</h2>'+tile(1,'生命 ↔ 电子：检测与干预')+'<div class="path-down">↓ 光与组织：共同基础</div><div class="home-foundation">'+[tile(2,'光的去向'),tile(3,'微观吸收 → 宏观衰减'),tile(4,'生色团与窗口'),tile(5,'定量检测')].join('')+'</div><div class="path-down">↓ 吸收后的能量转换与应用</div><div class="home-branches"><section><h3>发光 → 信息</h3>'+tile(6,'能级 / 荧光')+tile(7,'标记 / 识别')+tile(8,'探针转导')+'</section><section><h3>产热 → 声与热</h3>'+tile(9,'温升 / 热传导')+tile(10,'声压 / 光声成像')+'</section><section><h3>化学 → 治疗</h3>'+tile(11,'光动力 / ROS')+'</section></div><div class="ct-branch"><h3>另一条成像主线 · X射线衰减</h3>'+tile(12,'CT重建 / HU；与光声比较')+'</div></div>'+ctCompare()+'<div class="map-callout"><b>课件参照</b><span>'+(D.edition==='private'?'内嵌223页原始课件，仅供个人使用，不得分享。':'本文件无原始课件；可选择你已合法持有的本地复习版PDF，文件不上传。')+'</span><button data-page="1" data-range="1">打开课件面板</button></div></div>';
+return '<div class="map-home"><div class="home-title"><div><h1>生物电子学 · 复习地图</h1><p>按机制理解，按结构记忆，按课堂作业检验。</p></div><button class="primary" data-go="'+(D.blocks.some(b=>b.id===state.last)?state.last:'b01')+'">继续复习 →</button></div><div class="home-tools"><button data-go="homework">课堂专项</button><button data-go="formulas">公式计算</button><button data-go="compare">易混淆总表</button><button data-go="sprint">考前最后一遍</button><button data-go="quiz">主动回忆</button></div><div class="home-progress"><span>已掌握 <b id="homeMaster">'+markCount()+'/'+ALL.length+'</b></span><div class="bar"><i id="homeBar"></i></div></div><div class="map-path"><h2>学科入口</h2>'+tile(1,'生命 ↔ 电子：检测与干预')+'<div class="path-down">↓ 光与组织：共同基础</div><div class="home-foundation">'+[tile(2,'光的去向'),tile(3,'微观吸收 → 宏观衰减'),tile(4,'生色团与窗口'),tile(5,'定量检测')].join('')+'</div><div class="path-down">↓ 吸收后的能量转换与应用</div><div class="home-branches"><section><h3>发光 → 信息</h3>'+tile(6,'能级 / 荧光')+tile(7,'标记 / 识别')+tile(8,'探针转导')+'</section><section><h3>产热 → 声与热</h3>'+tile(9,'温升 / 热传导')+tile(10,'声压 / 光声成像')+'</section><section><h3>化学 → 治疗</h3>'+tile(11,'光动力 / ROS')+'</section></div><div class="ct-branch"><h3>另一条成像主线 · X射线衰减</h3>'+tile(12,'CT重建 / HU；与光声比较')+'</div></div>'+ctCompare()+'<div class="map-callout"><b>课件参照</b><span>'+(D.edition==='private'?'内嵌223页原始课件，仅供个人使用，不得分享。':'本文件无原始课件；可选择你已合法持有的本地复习版PDF，文件不上传。')+'</span><button data-page="1" data-range="1">打开课件面板</button></div></div>';
 }
 function inlineLab(b){const ids=Labs.map((l,i)=>l.block===b.n?i:-1).filter(i=>i>=0);if(!ids.length)return '';if(!ids.includes(currentLab))currentLab=ids[0];return '<div class="section-title"><h2>交互图解</h2></div><div class="lab-tabs">'+ids.map(i=>'<button class="'+(i===currentLab?'on':'')+'" data-lab="'+i+'">'+E(Labs[i].name)+'</button>').join('')+'</div>'+labsPage().slice(labsPage().indexOf('<section class="panel">'))}
+const sheets=[
+['生命信号 ⇄ 电子系统','用血糖仪和起搏器分别解释检测与干预，再画出传感器结构。',[
+['检测','生命活动产生的|生理或生化信号|被转换为可处理的电信号。'],
+['干预','电子系统通过|执行器|对生命体施加刺激或调控。'],
+['传感器','识别元件 → |换能器| → 信号处理与显示。'],
+['血糖仪','酶选择性识别葡萄糖，电极把反应转换为|可测电信号|。'],
+['另一方向','利用生物材料与机制构建|电子功能器件|，如生物燃料电池。']],'识别决定测什么，换能决定怎样读出。检测与干预按功能区分。'],
+['界面 → 传播 → 能量去向','一束光照到组织表面后，可能发生哪些变化？哪些过程依赖吸收？',[
+['界面','反射返回原介质，折射与|折射率差异|有关，透射描述光穿过介质。'],
+['散射','主要改变|传播方向|，使直达光减弱。'],
+['吸收','光能转移给|物质|，可引发后续能量转换。'],
+['去向','辐射发光、非辐射产热、快速热膨胀产生|声波|，或发生光化学反应。']],'透射光减弱不能直接等同于吸收增强。透射与折射可以同时发生。'],
+['单粒子 → 单位体积 → 穿透距离','从单个粒子的吸收能力推到组织衰减，并解释数密度加倍的影响。',[
+['微观','σₐ = QₐS，表示单粒子的|有效吸收面积|，单位 cm²。'],
+['宏观','μₐ = |Nσₐ|，N 的单位是 cm⁻³，μₐ 的单位是 cm⁻¹。'],
+['衰减','纯吸收模型中 I(z) = I₀ exp(−μₐz)，δ = |1/μₐ|。'],
+['特征值','深度达到 δ 时，光强剩下|初始值的 1/e|。'],
+['选择性','光子能量 hν 匹配能级差。电子能级下还有|振动与转动|子能级，光谱可呈带状。']],'σₐ 不变时，N 加倍使 μₐ 加倍、δ 减半。吸收截面未必等于几何面积。'],
+['四种生色团 → 光学窗口 → 血氧','列出四种内源吸收组分，说明为什么选近红外窗口，为什么血氧要用两个波长。',[
+['血与黑','血红蛋白在可见区吸收显著，黑色素呈宽谱吸收，通常|短波更强|。'],
+['水与脂','水在较长近红外波段吸收增加，脂质有|特征振动吸收|。'],
+['窗口','课程采用约|650–950 nm|。血红蛋白吸收减弱，水的强吸收尚未主导，散射总体降低。'],
+['血氧','常用|660 nm 和 940 nm|，利用 Hb 与 HbO₂ 的吸收差异区分两种组分。']],'窗口仍有吸收和散射。两个波长应提供独立信息，不能只看波长数目。'],
+['测光强 → 算吸光度 → 反求浓度','说明三种吸光系数的浓度单位，再从质量和体积算出摩尔及百分吸光系数。',[
+['透射比','T = I/I₀，A = |−lg T|。10% 透射率对应 A = 1。'],
+['摩尔浓度','c = m/(MV)，以 mol/L 计。ε = |A/(lc)|，光程 l 用 cm。'],
+['质量浓度','cₘ 用 g/L，A = a l cₘ，ε = |Ma|。'],
+['百分浓度','用 g/100 mL 的数值，百分吸光系数为|10ε/M|。'],
+['混合物','各组分吸光度可加，两个独立波长联立求解。SO₂ = |cₒ/(cₒ+cₕ)| × 100%。']],'先把 mg 换成 g、mL 换成 L。A 用常用对数，指数衰减模型使用自然指数。'],
+['吸收激发 → 弛豫 → 发光或耗散','从 S₁ 出发，画出荧光、磷光和非辐射路径，解释斯托克斯位移。',[
+['荧光','通常由|S₁ → S₀|辐射跃迁产生，寿命较短。'],
+['磷光','先系间窜越至 T₁，再由|T₁ → S₀|发光，通常较慢。'],
+['弛豫','内转换发生在相同自旋多重度间，系间窜越会|改变自旋多重度|。'],
+['峰位','发光前损失部分能量，因此发射波长通常|更长|。'],
+['效率与时间','Φ = 发射光子数 / |吸收光子数|。单指数衰减到初值的 1/e 用时 τ。']],'寿命、量子产额和强度含义不同。荧光强度与浓度近似正比有稀溶液条件。'],
+['发光来源 → 定位 → 响应','比较自体荧光、外源标记和响应探针，并说出探针的三个组成部分。',[
+['自体荧光','来自组织中|固有的发光组分|，受浓度与环境影响。'],
+['标记','GFP 可通过基因表达标记蛋白，ICG 用于|近红外|荧光示踪。'],
+['结构','识别团 → |连接或转导结构| → 荧光团。'],
+['响应','目标引起|强度、波长、寿命或比率|变化，需说明选择性与灵敏性。']],'定位回答目标在哪里，响应还要说明目标如何改变信号。GFP 并非所有组织的天然成分。'],
+['能量看距离 · 电荷看峰位 · 电子看开关','区分三种探针机制，并用其中一种说明目标出现前后的信号。',[
+['FRET','供体发射与受体吸收重叠，距离近、取向合适，发生|非辐射能量转移|。'],
+['距离','E = 1/[1+(r/R₀)⁶]。r = R₀ 时 E = |50%|。'],
+['ICT','分子内电荷转移改变激发态能量，常见|发射峰移动|。'],
+['PeT','光致电子转移可淬灭荧光，抑制该通道可使荧光|恢复|。'],
+['设计','确定目标 → 选择识别结构 → 选择转导机制 → 预测信号 → |设置对照|。']],'FRET 转移能量，PeT 转移电子。具体增强或减弱要指明观察的是哪个发光通道。'],
+['入射能量 → 局部温升 → 热扩散','由辐照度与时间推算温升，再解释热量扩散的空间尺度。',[
+['曝光量','H = |Et|，单位 J/cm²。E 表示辐照度。'],
+['热密度','吸收全转热时，表面 Q = |μₐH|，单位 J/cm³。'],
+['温升','忽略扩散时 ΔT₀ = |Q/(ρCₚ)|，ΔT(z) = ΔT₀ exp(−μₐz)。'],
+['扩散','热扩散率 κ = α/(ρCₚ)，热扩散长度为|√(4κt)|。'],
+['时间','热弛豫时间约为|δ²/(4κ)|，短于这一时间的曝光更利于热局限。']],'曝光量是单位面积的能量，热密度是单位体积的能量。热导率与热扩散率单位不同。'],
+['光 → 热 → 声 → 图','不看图复述光声过程，说明谁产生对比、谁接收信号，以及深度受什么限制。',[
+['光','生色团吸收|脉冲光|，形成局部能量沉积。'],
+['热','通过|非辐射弛豫|产生瞬时温升。'],
+['声','快速|热弹性膨胀|产生压力波。'],
+['图','由|超声换能器|探测，再采集并重建图像。'],
+['对比','主要来自|光吸收差异|，成像深度仍受激发光传播限制。']],'接收超声不等于利用超声反射形成对比。光热侧重温升，光声侧重压力波。'],
+['光吸收 → 激发态反应 → 生物效应','复述三条课程规律，列出五类反应，并从产物和氧依赖性比较两种疗法。',[
+['规律','吸收是前提。初级过程通常一个被吸收光子激发|一个分子|。适用条件下吸收遵循朗伯–比尔关系。'],
+['反应','光解离、异构化、二聚化、氧化还原及|能量转移或敏化|。'],
+['PDT','适当光源、光敏剂与|氧|共同参与。'],
+['过程','激发态电子或能量转移 → |活性氧| → 局部生物分子损伤。'],
+['PTT','非辐射耗散产生|热效应|，不以氧作为必要反应物。']],'初级激发数不能直接等同于最终产物数。PDT 与 PTT 的主要作用机制不同。'],
+['X射线产生 → 衰减投影 → 断层重建','比较两种X射线谱，解释CT重建与HU，并按三个维度对比光声。',[
+['产生','电子减速产生连续谱，内层空位被填补产生|特征谱|。'],
+['重建','多角度测量透射信号，重建组织的|线性衰减系数分布|。'],
+['表示','体素对应三维体积，像素对应|二维图像单元|。'],
+['HU','HU = 1000(μ组织/μ水 − 1)，水为 0，空气约|−1000 HU|。'],
+['比较','CT 依靠衰减、穿透较深、使用电离辐射。光声依靠|光吸收|、深度受限、通常无电离辐射。']],'普通投影有深度叠加。HU 是相对水的衰减差，图像灰度还取决于窗宽和窗位。']
+];
+const drills=[
+['一粒看面积，整体看每单位长度的衰减。','N 加倍而 σₐ 减半，μₐ 怎样变？','乘积不变，故 μₐ 不变。',['σₐ 的定义及 cm²','μₐ 的定义及 cm⁻¹','N 的单位 cm⁻³ 与乘积关系','题设下加倍的结论']],
+['血、黑、水、脂，各带一个光谱特点。','哪种成分的光谱差异能提供血氧信息？','氧合与脱氧血红蛋白的吸收谱不同。',['血红蛋白的氧合差异','黑色素短波较强','水的长波吸收增加','脂质的近红外特征吸收']],
+['短波端看血和黑，长波端看水，中间更易穿透。','波长越长，探测一定越深吗？','不一定。进入水的强吸收区后，综合衰减可能增加。',['650–950 nm','血红蛋白、黑色素与水的吸收','散射趋势','综合衰减较小与穿透较深的联系']],
+['先统一单位，再算浓度，最后按浓度定义换系数。','若仅把光程加倍，A 和 ε 如何变化？','在线性范围内 A 加倍，ε 不变。',['0.0060 g 和 0.200 L','c = 1.00×10⁻⁴ mol/L','ε = 3000 L·mol⁻¹·cm⁻¹','百分吸光系数为 100']],
+['目标酶切断连接，供受体分离，供体恢复发光。','如果连接结构不能被目标酶切割，预期出现什么结果？','仅凭该酶无法使供受体分离，供体不应出现由切割引起的恢复。',['识别对象和选择依据','荧光团、连接及识别结构','切割前后的距离、效率与供体信号','无目标或非特异酶对照']],
+['CT 记衰减、深、电离。光声记吸收、受限、非电离。','光声接收的是超声，为什么对比仍主要来自光吸收？','光吸收差异影响局部温升与初始声压，超声负责传递和读出信号。',['CT 衰减与光声吸收','两者深度及光传播限制','两者是否使用电离辐射']]
+];
+const extra=[
+['透射比与吸光度','T','A','定义','I/I₀','−lg T','透射减少','下降','上升'],
+['三种吸光系数','摩尔 ε','质量 a','浓度','mol/L','g/L','换算','ε = Ma','a = ε/M，百分系数 = 10a'],
+['两类血红蛋白','Hb','HbO₂','状态','脱氧','氧合','常用波长下相对吸收','660 nm 较强','940 nm 较强'],
+['内转换与系间窜越','内转换','系间窜越','多重度','相同','不同','例子','S₂ → S₁','S₁ → T₁'],
+['自体荧光与外源荧光','自体','外源','来源','组织原有组分','外部引入材料','例子','NADH、FAD','ICG'],
+['标记与响应型探针','标记','响应探针','主要用途','定位或示踪','报告目标变化','关键证据','信号所在位置','结合或反应前后的信号差异'],
+['热导率与热扩散率','α','κ','含义','传导热量的能力','温度变化扩散的快慢','国际单位','W/(m·K)','m²/s'],
+['普通投影与 CT','普通投影','CT','信息','路径衰减叠加','多角度投影重建','图像','深度结构重叠','断层分布'],
+['体素与像素','体素','像素','维度','三维','二维','大小','面积 × 层厚','图像平面内面积']
+];
+D.comparisons.push(...extra.map(([title,x,y,a,b,c,d,e,f])=>({title,cols:['维度',x,y],rows:[[a,b,c],[d,e,f]]})));
+let level=0;
+const gap=x=>'<button class="gap4" data-gap aria-expanded="false" aria-label="揭示答案"><span>'+E(x)+'</span></button>';
+function overview(b){
+ const [line,prompt,rows,trap]=sheets[b.n-1],related=D.assignments.filter(q=>q.block===b.n||b.n===10&&q.id==='h6'||b.n===7&&q.id==='h5');
+ const body=rows.map(([k,v])=>{let [a,x,z]=v.split('|');return '<div class="row4"><b>'+E(k)+'</b><div>'+(level===2?gap(a+x+z):E(a)+(level===1?gap(x):'<strong>'+E(x)+'</strong>')+E(z))+'</div></div>'}).join('');
+ return '<section class="sheet4"><div class="levels4">'+['完整阅读','遮关键词','遮整行','独立复述'].map((t,i)=>'<button data-level="'+i+'" aria-pressed="'+(level===i)+'">'+t+'</button>').join('')+(level===1||level===2?'<button data-allgap>全部揭示</button>':'')+'</div><h2>'+E(line)+'</h2>'+(level===3?'<p>'+E(prompt)+'</p><details><summary>复述后核对要点</summary>':'')+body+'<div class="trap4"><b>易混点</b> '+(level===1||level===2?gap(trap):E(trap))+'</div>'+(level===3?'</details>':'')+'</section><div class="actions">'+related.map(q=>'<button data-link="homework/'+q.id+'">课堂专项 · '+E(q.title)+'</button>').join('')+'<button data-mode="memory">查看详细图谱 →</button></div><div class="pager"><button data-go="'+(b.n===1?'home':D.blocks[b.n-2].id)+'">← '+(b.n===1?'地图':'上一块')+'</button><button class="primary" data-go="'+(b.n===12?'sprint':D.blocks[b.n].id)+'">'+(b.n===12?'考前最后一遍':'下一块')+' →</button></div>'
+}
+function jump4(items){return '<div class="jump4">'+items.map(([id,t])=>'<button data-jump4="'+id+'">'+E(t)+'</button>').join('')+'</div>'}
+function homework(){
+ return pageHead('六大课堂专项','题干为独立改写。先尝试作答，再按需展开提示。自查项仅供复习。')+jump4(D.assignments.map(q=>[q.id,q.title]))+D.assignments.map((q,i)=>{
+ const [cue,variant,ans,checks]=drills[i];
+ return '<article class="sheet4" id="'+q.id+'"><div class="eq-head"><h2>'+E(q.title)+'</h2>'+src(q.page)+'</div><p>'+E(q.prompt)+'</p><details><summary>一句话记忆与答题关键词</summary><b>'+E(cue)+'</b><p>'+q.points.map(E).join('　·　')+'</p></details><details><summary>核对完整参考答案</summary><p>'+E(q.answer)+'</p><div class="checks4">'+checks.map(t=>'<label><input type="checkbox" data-check4> '+E(t)+'</label>').join('')+'</div><small>本次核对 <output>0 / '+checks.length+'</output> · 勾选仅本次页面有效</small></details><details><summary>变式练习</summary><p>'+E(variant)+'</p>'+gap(ans)+'</details>'+states(q.id,'hw')+'<button data-go="'+D.blocks[q.block-1].id+'">回到知识块 '+q.block+'</button></article>'
+ }).join('')+'<button data-go="sprint">考前最后一遍 →</button>'
+}
+function comparePage(){
+ return pageHead('易混淆知识总表','点列标题遮盖整列，点单元格逐项揭示。也可以遮住第一列反向回忆。')+jump4(D.comparisons.map((t,i)=>['compare-'+i,t.title]))+D.comparisons.map((t,i)=>'<section class="sheet4 contrast4" id="compare-'+i+'"><div class="eq-head"><h2>'+E(t.title)+'</h2><button data-reset4>显示全部</button></div><div class="table-wrap"><table><thead><tr>'+t.cols.map((h,j)=>'<th><button data-col4="'+j+'" aria-pressed="false">'+E(h)+' <span>遮盖</span></button></th>').join('')+'</tr></thead><tbody>'+t.rows.map(row=>'<tr>'+row.map((v,j)=>'<td>'+gap(v).replace('class="gap4"','class="gap4 seen4" data-cell4="'+j+'"').replace('aria-expanded="false" aria-label="揭示答案"','aria-expanded="true"')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')
+}
+function sprintPage(){
+ const weak=ALL.filter(c=>[0,1].includes(state.marks[c.id])),hw=D.assignments.filter(q=>[0,1].includes(state.hw[q.id]));
+ const pairs=(rows)=>rows.map(([k,v])=>'<div class="row4"><b>'+E(k)+'</b><div>'+E(v)+'</div></div>').join('');
+ const part=(name,content)=>'<section class="sheet4"><h2>'+name+'</h2>'+content+'</section>';
+ return pageHead('考前最后一遍','先口述课堂重点，再核对数字、公式与易混点。点击条目可回到原知识块。')+
+ part('六道课堂专项 · 答题顺序',D.assignments.map((q,i)=>'<div class="row4"><button data-link="homework/'+q.id+'">'+E(q.title)+'</button><div>'+E(drills[i][0])+'<small>'+E(q.points.join(' → '))+'</small></div></div>').join(''))+
+ part('全课速览 · 十二个记忆提示',D.blocks.map((b,i)=>'<div class="row4"><button data-over4="'+b.id+'">'+E(b.title)+'</button><div>'+E(sheets[i][0])+'</div></div>').join(''))+
+ part('易混点',pairs([['散射 / 吸收','方向重分配 / 能量转移。直达光减弱可由二者造成。'],['荧光 / 磷光','S₁ → S₀ / T₁ → S₀。系间窜越改变自旋多重度。'],['FRET / ICT / PeT','非辐射能量转移 / 分子内电荷转移 / 光致电子转移。'],['PTT / PDT','局部产热 / 光敏剂参与生成活性物种，典型依赖氧。'],['光声 / CT','吸收激发超声 / X射线衰减重建。']])+'<button data-go="compare">展开全部辨析 →</button>')+
+ part('数字与单位',pairs([['650–950 nm','课程采用的第一组织光学窗口范围。'],['660、940 nm','常用血氧双波长。'],['50%','FRET 中 r = R₀。'],['1/e ≈ 36.8%','吸收长度或单指数寿命对应的剩余比例。'],['ln 10 ≈ 2.303','纯吸收时 μₐ = ln(10) εc，注意长度单位一致。'],['0、−1000 HU','水为 0，空气约 −1000。']]))+
+ part('核心公式',pairs([['吸收','μₐ = Nσₐ，δ = 1/μₐ。cm⁻³ × cm² = cm⁻¹。'],['定量','A = −lg(I/I₀) = εlc，c = m/(MV)。百分吸光系数 = 10ε/M。'],['荧光','Φ = 发射 / 吸收光子数。单指数衰减时 τ = 1/k总。'],['FRET','E = 1/[1+(r/R₀)⁶]。'],['温升','ΔT₀ = μₐEt/(ρCₚ)，吸收全转热、忽略扩散。'],['CT','HU = 1000(μ组织/μ水 − 1)。']])+'<button data-go="formulas">公式与例题 →</button>')+
+ part('已标记为模糊或未掌握',weak.length+hw.length?'<div class="jump4">'+weak.map(c=>'<button data-link="'+c.blockId+'/'+c.id+'">'+E(c.title)+'</button>').join('')+hw.map(q=>'<button data-link="homework/'+q.id+'">'+E(q.title)+'</button>').join('')+'</div>':'暂无这两类标记，未标记项目不计入。')+'<button data-prep="all">开始主动回忆</button>'
+}
+function reveal4(el,on){el.classList.toggle('seen4',on);el.setAttribute('aria-expanded',String(on));if(on)el.removeAttribute('aria-label');else el.setAttribute('aria-label','揭示答案')}
+function col4(section,j,hide){
+ const head=section.querySelector('[data-col4="'+j+'"]');head.setAttribute('aria-pressed',String(hide));head.querySelector('span').textContent=hide?'显示':'遮盖';
+ section.querySelectorAll('[data-cell4="'+j+'"]').forEach(x=>reveal4(x,!hide))
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-check4]')){const d=e.target.closest('details');d.querySelector('output').textContent=d.querySelectorAll('input:checked').length+' / '+d.querySelectorAll('input').length}});
+
 function blockPage(b){
 let p=b.n-1;const cards=b.cards, qs=D.assignments.filter(x=>x.block===b.n),ex=D.examples.filter(x=>x.block===b.n);
 let detailed=cards.map(c=>'<details class="recall-detail" id="'+c.id+'" '+(studyMode==='understand'||focusTarget===c.id?'open':'')+'><summary><span>'+E(c.title)+'</span>'+tag(c.priority)+'</summary><div class="detail-inner"><div class="card-head-meta">'+src(c.page)+'</div><p>'+E(c.ex)+'</p><div class="answer"><b>考试表达</b>'+E(c.answer)+'</div><p class="trap"><b>易混：</b>'+E(c.trap)+'</p>'+states(c.id)+'</div></details>').join('');
 let quick=cards.filter(c=>c.priority!=='B').map(c=>'<div class="quick-row"><b>'+E(c.title)+'</b>'+mask(c.answer)+src(c.page)+'</div>').join('');
-return '<div class="block-title"><div><small>知识块 '+String(b.n).padStart(2,'0')+' / 12 · <span data-block-progress="'+b.id+'"></span> 已掌握</small><h1>'+E(b.title)+'</h1><p>'+E(b.goal)+'</p></div>'+src(b.pages)+'</div><div class="study-controls"><div class="seg">'+[['memory','记忆图谱'],['understand','完整理解'],['sprint','考前速记']].map(([v,t])=>'<button data-mode="'+v+'" class="'+(studyMode===v?'on':'')+'">'+t+'</button>').join('')+'</div><div class="actions"><button data-conceal aria-pressed="'+concealed+'">'+(concealed?'显示全部':'遮盖记忆')+'</button><button data-prep="'+b.id+'">本块自测</button></div></div><div class="map-content '+(concealed?'conceal':'')+'">'+(studyMode==='understand'?'<section class="story"><h2>从故事理解</h2><p>'+E(b.story)+'</p></section>':'')+mapFor(b)+equations(b)+(studyMode==='sprint'?section('核心答题速记',quick):inlineLab(b))+'</div>'+(qs.length?'<div class="section-title"><h2>本块课堂重点</h2></div><div class="cards">'+qs.map(q=>itemQ(q,true)).join('')+'</div>':'')+(studyMode==='understand'&&ex.length?'<div class="section-title"><h2>本块计算例题</h2></div>'+ex.map(q=>itemQ(q,false)).join(''):'')+'<div class="section-title"><h2>知识细节与掌握标记</h2><small>全部 '+cards.length+' 项</small></div>'+detailed+'<div class="pager"><button data-go="'+(p?D.blocks[p-1].id:'home')+'">← '+(p?E(D.blocks[p-1].title):'地图')+'</button><button class="primary" data-go="'+(p<11?D.blocks[p+1].id:'homework')+'">'+(p<11?E(D.blocks[p+1].title):'课堂专项')+' →</button></div>';
+return '<div class="block-title"><div><small>知识块 '+String(b.n).padStart(2,'0')+' / 12 · <span data-block-progress="'+b.id+'"></span> 已掌握</small><h1>'+E(b.title)+'</h1><p>'+E(b.goal)+'</p></div>'+src(b.pages)+'</div><div class="study-controls"><div class="seg">'+[['overview','一页总览'],['memory','记忆图谱'],['understand','完整理解'],['sprint','考前速记']].map(([v,t])=>'<button data-mode="'+v+'" class="'+(studyMode===v?'on':'')+'">'+t+'</button>').join('')+'</div><div class="actions">'+(studyMode==='overview'?'':'<button data-conceal aria-pressed="'+concealed+'">'+(concealed?'显示全部':'遮盖记忆')+'</button>')+'<button data-prep="'+b.id+'">本块自测</button></div></div>'+(studyMode==='overview'?overview(b):'<div class="map-content '+(concealed?'conceal':'')+'">'+(studyMode==='understand'?'<section class="story"><h2>从故事理解</h2><p>'+E(b.story)+'</p></section>':'')+mapFor(b)+equations(b)+(studyMode==='sprint'?section('核心答题速记',quick):inlineLab(b))+'</div>'+(qs.length?'<div class="section-title"><h2>本块课堂重点</h2></div><div class="cards">'+qs.map(q=>itemQ(q,true)).join('')+'</div>':'')+(studyMode==='understand'&&ex.length?'<div class="section-title"><h2>本块计算例题</h2></div>'+ex.map(q=>itemQ(q,false)).join(''):'')+'<div class="section-title"><h2>知识细节与掌握标记</h2><small>全部 '+cards.length+' 项</small></div>'+detailed+'<div class="pager"><button data-go="'+(p?D.blocks[p-1].id:'home')+'">← '+(p?E(D.blocks[p-1].title):'地图')+'</button><button class="primary" data-go="'+(p<11?D.blocks[p+1].id:'homework')+'">'+(p<11?E(D.blocks[p+1].title):'课堂专项')+' →</button></div>');
 }
 
 let pdfDoc=null,pdfBytes=null,pdfEngine=null,pdfLoad=null,pdfRender=null,pdfGen=0,pdfPage=1,pdfRange='1',pdfZoom=100,pdfNativeURL=null,pdfOrigin=null;
@@ -396,14 +570,41 @@ async function loadPdf(){
  if(pdfDoc.numPages!==223){await pdfDoc.destroy();pdfDoc=null;pdfBytes=null;sourceControls();throw new Error('页数不匹配')}
  sourceControls();if(!$('#sourcePanel').hidden)await showPdfPage();
 }
+let drawnSize='',resizePaintTimer;
+function retryPage(message){
+ sourceStatus(message);
+ const retry=document.createElement('button');retry.textContent='重新显示';retry.onclick=()=>showPdfPage();$('#pdfStatus').append(retry)
+}
 async function showPdfPage(){
- if(!pdfDoc||$('#sourcePanel').hidden)return;
- const token=++pdfGen;if(pdfRender){pdfRender.cancel();try{await pdfRender.promise}catch{}}
- if(token!==pdfGen)return;sourceControls();sourceStatus('');
- try{const page=await pdfDoc.getPage(pdfPage);if(token!==pdfGen)return;const canvas=$('#pdfCanvas'),wrap=$('#pdfViewport'),base=page.getViewport({scale:1}),width=Math.max(100,wrap.clientWidth-10),height=Math.max(70,wrap.clientHeight-10),cssScale=Math.min(width/base.width,fitWidth?Infinity:height/base.height)*pdfZoom/100,dpr=Math.min(2,window.devicePixelRatio||1,4090/(Math.max(base.width,base.height)*cssScale)),vp=page.getViewport({scale:cssScale*dpr});canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);canvas.style.width=Math.round(vp.width/dpr)+'px';canvas.style.height=Math.round(vp.height/dpr)+'px';canvas.hidden=false;
- const task=page.render({canvasContext:canvas.getContext('2d'),viewport:vp,canvas});pdfRender=task;await task.promise;
- if(token===pdfGen){sourceStatus('');if(pdfPage!==lastPaint){wrap.scrollTop=0;wrap.scrollLeft=0}lastPaint=pdfPage;canvas.setAttribute('aria-label','课件第 '+pdfPage+' 页')}
- }catch(e){if(token===pdfGen&&e.name!=='RenderingCancelledException'){sourceStatus('此页无法内嵌渲染，请尝试新标签页打开。');console.warn(e)}}
+ const panel=$('#sourcePanel'),wrap=$('#pdfViewport');
+ if(!pdfDoc||panel.hidden)return;
+ const token=++pdfGen,n=pdfPage,previous=pdfRender;
+ if(previous){previous.cancel();try{await previous.promise}catch{}}
+ if(token!==pdfGen)return;
+ sourceControls();sourceStatus('');
+ try{
+ const page=await pdfDoc.getPage(n);
+ if(token!==pdfGen)return;
+ for(let k=0;k<8&&(wrap.clientWidth<90||wrap.clientHeight<64);k++){
+ await new Promise(resolve=>requestAnimationFrame(resolve));if(token!==pdfGen)return
+ }
+ if(wrap.clientWidth<90||wrap.clientHeight<64){retryPage('课件区域过小，请拖动分隔条或切换专注模式。');return}
+ const w=wrap.clientWidth,h=wrap.clientHeight,base=page.getViewport({scale:1});
+ const scale=Math.min((w-10)/base.width,fitWidth?Infinity:(h-10)/base.height)*pdfZoom/100;
+ const dpr=Math.min(2,window.devicePixelRatio||1,4090/(Math.max(base.width,base.height)*scale));
+ const vp=page.getViewport({scale:scale*dpr}),canvas=$('#pdfCanvas'),stage=document.createElement('canvas');
+ stage.width=Math.ceil(vp.width);stage.height=Math.ceil(vp.height);
+ const task=page.render({canvasContext:stage.getContext('2d'),viewport:vp,canvas:stage});pdfRender=task;
+ await task.promise;
+ if(token!==pdfGen||panel.hidden)return;
+ canvas.width=stage.width;canvas.height=stage.height;
+ canvas.style.width=Math.round(vp.width/dpr)+'px';canvas.style.height=Math.round(vp.height/dpr)+'px';
+ canvas.getContext('2d').drawImage(stage,0,0);stage.width=stage.height=1;
+ canvas.hidden=false;drawnSize=w+'x'+h;
+ if(n!==lastPaint){wrap.scrollTop=0;wrap.scrollLeft=0}
+ lastPaint=n;canvas.setAttribute('aria-label','课件第 '+n+' 页');
+ }catch(e){if(token===pdfGen&&e.name!=='RenderingCancelledException'){if(lastPaint!==n)$('#pdfCanvas').hidden=true;retryPage('第 '+n+' 页渲染失败，可重试或从更多菜单打开原文件。');console.warn(e)}}
+ finally{if(token===pdfGen)pdfRender=null}
 }
 function setPdfPage(n){pdfPage=Math.min(pdfDoc?.numPages||223,Math.max(1,Math.round(Number(n)||1)));sourceControls();if(pdfDoc)showPdfPage()}
 async function associatePdf(file){
@@ -453,6 +654,15 @@ function layoutHandlers(){
  $('#pdfWidth').onclick=()=>{fitWidth=true;pdfZoom=100;showPdfPage()};
  $('#pdfReset').onclick=()=>{splitFraction={vertical:null,horizontal:null};setFocus(false);splitLayout();showPdfPage()};
  window.addEventListener('resize',scheduleLayout);
+ if(typeof ResizeObserver!=='undefined'){
+ const observer=new ResizeObserver(()=>{
+ clearTimeout(resizePaintTimer);
+ if(!pdfDoc||dragging||$('#sourcePanel').hidden)return;
+ resizePaintTimer=setTimeout(()=>{
+ if(!dragging&&pdfDoc&&!$('#sourcePanel').hidden&&wrap.clientWidth>89&&wrap.clientHeight>63&&drawnSize!==wrap.clientWidth+'x'+wrap.clientHeight)showPdfPage()
+ },210)
+ });observer.observe(wrap);
+ }
  window.addEventListener('scroll',()=>{if(!$('#sourcePanel').hidden)rememberAnchor()},{passive:true});
  let start=null;
  wrap.addEventListener('touchstart',e=>{const t=e.touches;start=t.length===1?[t[0].clientX,t[0].clientY]:null},{passive:true});
